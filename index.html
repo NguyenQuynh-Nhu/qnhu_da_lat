@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ĐI ĐÀ LẠT - Dự trù chi phí chuyến đi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Be Vietnam Pro"', 'sans-serif'],
+          },
+          colors: {
+            bento: {
+              bg: '#F5F4F0',
+              lime: '#F1F9CC',
+              limeDark: '#E4F2A8',
+              olive: '#587A14',
+              oliveDeep: '#3E5611',
+              coral: '#F77088',
+              coralSoft: '#FFF1F3',
+              coralDeep: '#D93856',
+              brown: '#8D5836',
+              brownSoft: '#F6ECE6',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-bento-bg text-stone-800 font-sans antialiased selection:bg-bento-lime selection:text-bento-oliveDeep pb-16">
+
+  <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-80 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Modal xác nhận -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-[24px] max-w-sm w-full p-6 shadow-xl border border-stone-200/80">
+      <h3 id="modal-title" class="text-base font-bold text-stone-800">Xác nhận thao tác</h3>
+      <p id="modal-desc" class="text-sm text-stone-600 mt-1.5 leading-relaxed">Bạn có chắc chắn muốn thực hiện hành động này không?</p>
+      <div class="mt-5 flex items-center justify-end gap-2.5">
+        <button id="modal-cancel" type="button" class="px-4 py-2.5 rounded-2xl text-sm font-semibold text-stone-600 bg-stone-100 hover:bg-stone-200 active:scale-95 transition">
+          Hủy
+        </button>
+        <button id="modal-confirm" type="button" class="px-4 py-2.5 rounded-2xl text-sm font-semibold text-white bg-bento-coral hover:bg-bento-coralDeep active:scale-95 transition">
+          Đồng ý
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Thêm Danh Mục Mới -->
+  <div id="category-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/45 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-[24px] max-w-md w-full p-5 sm:p-6 shadow-2xl border border-stone-200/80">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-bento-lime text-bento-oliveDeep uppercase tracking-wider">Tùy chỉnh</span>
+          <h3 class="text-base sm:text-lg font-extrabold text-stone-800">Thêm danh mục mới</h3>
+        </div>
+        <button type="button" onclick="closeCategoryModal()" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-500 transition">✕</button>
+      </div>
+
+      <form id="new-category-form" class="space-y-4">
+        <div>
+          <label for="new-cat-name" class="block text-xs font-bold text-stone-600 mb-1.5">Tên danh mục</label>
+          <input
+            id="new-cat-name"
+            type="text"
+            maxlength="24"
+            required
+            placeholder="VD: Mua quà đặc sản, Vé xe khách..."
+            class="w-full rounded-2xl border border-stone-200 bg-bento-bg/60 px-3.5 py-2.5 text-sm font-semibold text-stone-800 placeholder:text-stone-400 placeholder:font-normal focus:outline-none focus:bg-white focus:border-bento-olive focus:ring-2 focus:ring-bento-olive/20 transition"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-stone-600 mb-1.5">Chọn biểu tượng</label>
+          <div id="emoji-picker" class="grid grid-cols-7 gap-1.5 bg-bento-bg/70 p-2 rounded-2xl border border-stone-200/70"></div>
+          <input type="hidden" id="selected-cat-emoji" value="🛍️" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-stone-600 mb-1.5">Chọn màu sắc hiển thị</label>
+          <div id="color-picker" class="flex flex-wrap gap-2.5 bg-bento-bg/70 p-2.5 rounded-2xl border border-stone-200/70"></div>
+          <input type="hidden" id="selected-cat-color" value="#587A14" />
+        </div>
+
+        <div id="custom-cat-manage-wrap" class="hidden pt-1 border-t border-stone-100">
+          <p class="text-[11px] font-bold text-stone-400 uppercase tracking-wider mb-2">Danh mục bạn đã tạo</p>
+          <div id="custom-cat-manage-list" class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto"></div>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button type="button" onclick="closeCategoryModal()" class="px-4 py-2.5 rounded-2xl text-sm font-semibold text-stone-600 bg-stone-100 hover:bg-stone-200 transition">
+            Đóng
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-2xl text-sm font-bold text-white bg-bento-olive hover:bg-bento-oliveDeep shadow-xs active:scale-95 transition">
+            Lưu danh mục
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="max-w-xl mx-auto px-3.5 sm:px-5 pt-4 sm:pt-7 space-y-4">
+
+    <!-- 1. HEADER -->
+    <header class="bg-white rounded-[24px] p-4 sm:p-5 shadow-xs border border-stone-200/70 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3.5">
+        <div class="w-12 h-12 rounded-2xl bg-bento-olive text-white flex items-center justify-center shadow-xs shrink-0 relative overflow-hidden">
+          <div class="absolute -right-2 -bottom-2 w-7 h-7 rounded-full bg-white/15"></div>
+          <svg class="w-6 h-6 relative z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m12 3-5 7h3l-4 6h12l-4-6h3Z"/>
+            <path d="M12 16v5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-bento-lime text-bento-oliveDeep text-[10px] font-bold tracking-wider uppercase mb-1">
+            <span>♡</span><span>Q Như PLANNER</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-stone-800 leading-none">ĐI ĐÀ LẠT </h1>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button onclick="askResetSample()" title="Nạp lại dữ liệu mẫu" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-bento-oliveDeep bg-bento-lime hover:bg-bento-limeDark active:scale-95 transition">
+          Khôi phục mẫu
+        </button>
+        <button onclick="askClearSample()" title="Xóa hết để tự nhập" class="px-3 py-1.5 rounded-xl text-xs font-bold text-bento-coralDeep bg-bento-coralSoft hover:bg-rose-100 border border-rose-200/70 active:scale-95 transition">
+          Xóa tất cả
+        </button>
+      </div>
+    </header>
+
+    <!-- 2. TỔNG QUAN NGÂN SÁCH -->
+    <section aria-label="Tổng quan ngân sách" class="bg-white rounded-[24px] p-3.5 sm:p-4 shadow-xs border border-stone-200/70 space-y-2.5">
+      <div class="grid grid-cols-2 gap-2.5">
+        <div class="rounded-[20px] border border-bento-coral/40 bg-bento-coralSoft px-3.5 py-3 flex flex-col justify-between gap-1 relative overflow-hidden">
+          <div class="absolute -right-3 -bottom-3 w-10 h-10 rounded-full bg-bento-coral/10 pointer-events-none"></div>
+          <span class="text-xs font-bold text-bento-coralDeep">Chi tiêu (Min – Max)</span>
+          <span id="summary-expense" class="text-xs sm:text-sm font-extrabold text-bento-coralDeep tabular-nums">-0đ ~ -0đ</span>
+        </div>
+
+        <div id="budget-card" onclick="enableBudgetEdit()" class="rounded-[20px] border border-bento-olive/25 bg-bento-lime hover:bg-bento-limeDark/80 px-3.5 py-3 flex flex-col justify-between gap-1 cursor-pointer transition group relative overflow-hidden" title="Nhấn để nhập ngân sách dự kiến">
+          <div class="absolute -right-3 -bottom-3 w-10 h-10 rounded-full bg-bento-olive/10 pointer-events-none"></div>
+          <div class="flex items-center gap-1">
+            <span class="text-xs font-bold text-bento-oliveDeep">Ngân sách</span>
+            <svg class="w-3.5 h-3.5 text-bento-olive group-hover:scale-110 transition" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+            </svg>
+          </div>
+          <span id="summary-budget-display" class="text-sm sm:text-base font-extrabold text-bento-oliveDeep truncate tabular-nums">+3,000,000đ</span>
+          <input
+            id="summary-budget-input"
+            type="text"
+            inputmode="numeric"
+            placeholder="Nhập ngân sách..."
+            class="hidden w-full text-sm sm:text-base font-extrabold text-bento-oliveDeep bg-white/90 rounded-xl px-2 py-0.5 outline-none ring-2 ring-bento-olive tabular-nums"
+          />
+        </div>
+      </div>
+
+      <div class="rounded-[20px] border border-stone-200/80 bg-bento-bg/70 px-4 py-3 flex items-center justify-between gap-2">
+        <div>
+          <span class="text-xs sm:text-sm font-bold text-stone-700">Còn lại</span>
+          <span class="text-[11px] text-stone-400 font-medium ml-1.5 hidden sm:inline">(Max dư → Min dư)</span>
+        </div>
+        <span id="summary-remaining" class="text-xs sm:text-base font-extrabold text-bento-oliveDeep tabular-nums text-right">+0đ ~ +0đ</span>
+      </div>
+    </section>
+
+    <!-- 3. CHI PHÍ DỰ KIẾN -->
+    <section aria-label="Chi phí dự kiến" class="bg-white rounded-[24px] p-4 sm:p-5 shadow-xs border border-stone-200/70">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-bento-lime text-bento-oliveDeep text-[10px] font-bold uppercase tracking-wider mb-1">
+            ♡ Lên kế hoạch
+          </span>
+          <h2 class="text-lg sm:text-xl font-extrabold text-stone-800 tracking-tight">Chi phí dự kiến</h2>
+        </div>
+        <span id="item-count-badge" class="text-xs font-bold px-3 py-1.5 rounded-full bg-bento-brownSoft text-bento-brown">0 mục</span>
+      </div>
+
+      <form id="expense-form" class="bg-bento-bg/80 rounded-[20px] p-3.5 sm:p-4 border border-stone-200/70 mb-4 space-y-3.5">
+        <input type="hidden" id="editing-id" value="" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+          <div class="sm:col-span-6">
+            <label for="place-name" class="block text-xs font-bold text-stone-600 mb-1">Tên quán / Địa điểm</label>
+            <input
+              id="place-name"
+              type="text"
+              required
+              placeholder="VD: Thuê xe máy 2 ngày..."
+              class="w-full rounded-2xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm font-medium text-stone-800 placeholder:text-stone-400 focus:outline-none focus:border-bento-olive focus:ring-2 focus:ring-bento-olive/20 transition"
+            />
+          </div>
+
+          <div class="sm:col-span-3">
+            <label for="place-min" class="block text-xs font-bold text-stone-600 mb-1">Giá Min (VNĐ)</label>
+            <input
+              id="place-min"
+              type="text"
+              inputmode="numeric"
+              required
+              placeholder="150,000"
+              class="w-full rounded-2xl border border-stone-200 bg-white px-3 py-2.5 text-sm font-bold text-stone-800 placeholder:text-stone-400 placeholder:font-normal focus:outline-none focus:border-bento-olive focus:ring-2 focus:ring-bento-olive/20 transition tabular-nums"
+            />
+          </div>
+
+          <div class="sm:col-span-3">
+            <label for="place-max" class="block text-xs font-bold text-stone-600 mb-1">Giá Max (VNĐ)</label>
+            <input
+              id="place-max"
+              type="text"
+              inputmode="numeric"
+              placeholder="Bằng Min nếu cố định"
+              class="w-full rounded-2xl border border-stone-200 bg-white px-3 py-2.5 text-sm font-bold text-stone-800 placeholder:text-stone-400 placeholder:font-normal focus:outline-none focus:border-bento-olive focus:ring-2 focus:ring-bento-olive/20 transition tabular-nums"
+            />
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="block text-xs font-bold text-stone-600">Danh mục</label>
+            <span class="text-[11px] text-stone-400">Chọn mục hoặc bấm + Thêm</span>
+          </div>
+          <div id="category-pills" class="flex flex-wrap gap-1.5"></div>
+          <input type="hidden" id="selected-category" value="Ăn sáng" />
+        </div>
+
+        <div class="pt-0.5 flex items-center gap-2">
+          <button
+            id="submit-btn"
+            type="submit"
+            class="flex-1 bg-bento-olive hover:bg-bento-oliveDeep text-white font-bold text-sm py-3 px-4 rounded-2xl shadow-xs active:scale-[0.99] transition flex items-center justify-center gap-1.5"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+            <span id="submit-btn-text">Thêm vào chi phí dự kiến</span>
+          </button>
+
+          <button
+            id="cancel-edit-btn"
+            type="button"
+            onclick="cancelEdit()"
+            class="hidden px-4 py-3 rounded-2xl text-sm font-bold text-stone-600 bg-stone-200/80 hover:bg-stone-300/80 transition"
+          >
+            Hủy
+          </button>
+        </div>
+      </form>
+
+      <div id="expense-list" class="divide-y divide-stone-100 max-h-[420px] overflow-y-auto pr-0.5"></div>
+
+      <!-- TỔNG CHI PHÍ DỰ KIẾN CÁ NHÂN: 2 CỘT MIN - MAX -->
+      <div class="mt-4 rounded-[20px] bg-bento-lime border border-bento-olive/25 p-3.5 sm:p-4">
+        <p class="text-xs sm:text-sm font-extrabold text-bento-oliveDeep mb-2.5">
+          Tổng chi phí dự kiến cá nhân (Min – Max)
+        </p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="rounded-2xl bg-white/85 border border-bento-olive/20 px-3 py-2.5">
+            <span class="block text-[11px] font-bold uppercase tracking-wider text-bento-olive">Tổng Min</span>
+            <span id="total-min-expense" class="text-sm sm:text-lg font-extrabold text-bento-oliveDeep tabular-nums">0đ</span>
+          </div>
+          <div class="rounded-2xl bg-white/85 border border-bento-coral/35 px-3 py-2.5">
+            <span class="block text-[11px] font-bold uppercase tracking-wider text-bento-coralDeep">Tổng Max</span>
+            <span id="total-max-expense" class="text-sm sm:text-lg font-extrabold text-bento-coralDeep tabular-nums">0đ</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. BIỂU ĐỒ 2 CỘT MIN - MAX & THỐNG KÊ DANH MỤC -->
+    <section aria-label="Biểu đồ Min Max theo danh mục" class="bg-white rounded-[24px] shadow-xs border border-stone-200/70 overflow-hidden">
+      <div class="border-b border-stone-100 flex items-center justify-between px-4 sm:px-5 py-3.5 bg-bento-coralSoft/40">
+        <span class="text-sm font-extrabold text-bento-coralDeep">
+          Biểu đồ Chi phí Min – Max theo danh mục
+        </span>
+        <div class="flex items-center gap-3 text-[11px] font-bold">
+          <span class="inline-flex items-center gap-1 text-bento-oliveDeep">
+            <span class="w-2.5 h-2.5 rounded-xs bg-bento-olive inline-block"></span> Min
+          </span>
+          <span class="inline-flex items-center gap-1 text-bento-coralDeep">
+            <span class="w-2.5 h-2.5 rounded-xs bg-bento-coral inline-block"></span> Max
+          </span>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-6">
+        <div id="chart-wrapper" class="relative w-full h-[320px] sm:h-[360px]">
+          <canvas id="expenseChart"></canvas>
+        </div>
+        <p id="empty-chart-msg" class="hidden text-sm font-medium text-stone-400 py-10 text-center">
+          Chưa có khoản chi phí nào để vẽ biểu đồ.
+        </p>
+      </div>
+
+      <!-- Bảng thống kê 2 cột Min - Max từng danh mục -->
+      <div id="category-breakdown-list" class="divide-y divide-stone-100 border-t border-stone-100"></div>
+    </section>
+
+    <footer class="bg-bento-lime rounded-[20px] px-4 py-3 border border-bento-olive/15 flex items-center justify-between text-xs">
+      <span class="font-extrabold text-bento-oliveDeep">ĐI ĐÀ LẠT ♡</span>
+      <span class="text-bento-olive font-medium">Cập nhật trực tiếp Min – Max</span>
+    </footer>
+  </div>
+
+  <script>
+    const DEFAULT_CATEGORIES = [
+      { id: 'cat_hotel',     name: 'Khách sạn', emoji: '🏨', color: '#0D9488', isCustom: false },
+      { id: 'cat_move',      name: 'Di chuyển', emoji: '🛵', color: '#4D7C0F', isCustom: false },
+      { id: 'cat_breakfast', name: 'Ăn sáng',   emoji: '🍜', color: '#E07A38', isCustom: false },
+      { id: 'cat_lunch',     name: 'Ăn trưa',   emoji: '🍱', color: '#F77088', isCustom: false },
+      { id: 'cat_dinner',    name: 'Ăn tối',    emoji: '🍲', color: '#8D5836', isCustom: false },
+      { id: 'cat_cafe',      name: 'Đi cafe',   emoji: '☕', color: '#587A14', isCustom: false },
+      { id: 'cat_play',      name: 'Đi chơi',   emoji: '🌲', color: '#2B6CB0', isCustom: false },
+      { id: 'cat_snack',     name: 'Ăn vặt',    emoji: '🍓', color: '#D97706', isCustom: false },
+      { id: 'cat_other',     name: 'Khác',      emoji: '🧳', color: '#78716C', isCustom: false }
+    ];
+
+    const PALETTE_COLORS = [
+      '#587A14', '#F77088', '#8D5836', '#E07A38', '#D97706',
+      '#0D9488', '#2B6CB0', '#9333EA', '#4D7C0F', '#BE123C'
+    ];
+
+    const EMOJI_OPTIONS = [
+      '🛍️', '🎁', '✈️', '🛵', '📸', '🎟️', '🏨',
+      '🍰', '🧋', '🍢', '🥑', '🌸', '🧣', '💊'
+    ];
+
+    // ================= DỮ LIỆU MẪU (BẮT ĐẦU TỪ ĐÂY) =================
+    const SAMPLE_DATA = {
+      budget: 3000000,
+      expenses: [
+        { id: '1',  name: 'Khách sạn',                  minAmount: 500000, maxAmount: 500000, category: 'Khách sạn' },
+        { id: '2',  name: 'Thuê xe máy 2 ngày',         minAmount: 150000, maxAmount: 200000, category: 'Di chuyển' },
+        { id: '3',  name: 'Ăn sáng day 1',              minAmount: 30000,  maxAmount: 40000,  category: 'Ăn sáng' },
+        { id: '4',  name: 'Ăn trưa day 1',              minAmount: 150000, maxAmount: 200000, category: 'Ăn trưa' },
+        { id: '5',  name: 'Đi chơi trượt,... day1',     minAmount: 150000, maxAmount: 250000, category: 'Đi chơi' },
+        { id: '6',  name: 'Ăn tối day1',                minAmount: 150000, maxAmount: 200000, category: 'Ăn tối' },
+        { id: '7',  name: 'Đi ăn vặt',                  minAmount: 50000,  maxAmount: 70000,  category: 'Ăn vặt' },
+        { id: '8',  name: 'Đi săn mây sáng day2',       minAmount: 100000, maxAmount: 150000, category: 'Đi chơi' },
+        { id: '9',  name: 'Đi ăn sáng day 2',           minAmount: 30000,  maxAmount: 40000,  category: 'Ăn sáng' },
+        { id: '10', name: 'Đi ăn trưa day 2',           minAmount: 150000, maxAmount: 200000, category: 'Ăn trưa' },
+        { id: '11', name: 'Đi cafe day 2',              minAmount: 100000, maxAmount: 150000, category: 'Đi cafe' },
+        { id: '12', name: 'Mua đồ về nhậu',             minAmount: 150000, maxAmount: 200000, category: 'Ăn tối' },
+        { id: '13', name: 'Đi ăn sáng day 3',           minAmount: 30000,  maxAmount: 50000,  category: 'Ăn sáng' },
+        { id: '14', name: 'Đi taxi',                    minAmount: 100000, maxAmount: 150000, category: 'Di chuyển' },
+        { id: '15', name: 'Tiền xăng',                  minAmount: 50000,  maxAmount: 100000, category: 'Di chuyển' },
+        { id: '16', name: 'Dự trù',                     minAmount: 150000, maxAmount: 200000, category: 'Khác' }
+      ]
+    };
+    // ================= KẾT THÚC DỮ LIỆU MẪU =================
+
+    const STORAGE_KEY = 'di_da_lat_bento_v4';
+
+    let state = {
+      budget: SAMPLE_DATA.budget,
+      expenses: [],
+      customCategories: []
+    };
+
+    let chartInstance = null;
+
+    function getItemMin(item) {
+      return Number(item.minAmount ?? item.amount) || 0;
+    }
+
+    function getItemMax(item) {
+      if (item.maxAmount !== undefined && item.maxAmount !== null && item.maxAmount !== '') {
+        return Number(item.maxAmount) || 0;
+      }
+      return getItemMin(item);
+    }
+
+    // Hàm tính tổng 2 cột MIN - MAX
+    function calculateMinMaxTotals(expensesList = state.expenses) {
+      return expensesList.reduce((acc, item) => {
+        acc.totalMin += getItemMin(item);
+        acc.totalMax += getItemMax(item);
+        return acc;
+      }, { totalMin: 0, totalMax: 0 });
+    }
+
+    function getAllCategories() {
+      return [...DEFAULT_CATEGORIES, ...state.customCategories];
+    }
+
+    function getCategoryInfo(name) {
+      return getAllCategories().find(c => c.name === name) || {
+        name: name,
+        emoji: '📌',
+        color: '#64748B',
+        isCustom: false
+      };
+    }
+
+    function formatVND(num) {
+      return Math.round(num).toLocaleString('en-US') + 'đ';
+    }
+
+    function formatItemRange(item) {
+      const minV = getItemMin(item);
+      const maxV = getItemMax(item);
+      if (minV === maxV) return formatVND(minV);
+      return `${formatVND(minV)} – ${formatVND(maxV)}`;
+    }
+
+    function formatNumberInput(val) {
+      const digits = String(val).replace(/\D/g, '');
+      if (!digits) return '';
+      return Number(digits).toLocaleString('en-US');
+    }
+
+    function parseNumberInput(val) {
+      const digits = String(val).replace(/\D/g, '');
+      return digits ? Number(digits) : 0;
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"');
+    }
+
+    function escapeAttr(str) {
+      return String(str).replace(/'/g, "\\'").replace(/"/g, '"');
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgClass = type === 'error'
+        ? 'bg-bento-coralDeep text-white'
+        : 'bg-bento-oliveDeep text-white';
+
+      toast.className = `${bgClass} px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-semibold flex items-center justify-between gap-2 transition-all duration-300 opacity-0 translate-y-2`;
+      toast.innerHTML = `<span>${escapeHTML(message)}</span>`;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('opacity-0', 'translate-y-2');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 2400);
+    }
+
+    function openConfirmModal(title, desc, onConfirm) {
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-desc').textContent = desc;
+
+      const confirmBtn = document.getElementById('modal-confirm');
+      const cancelBtn = document.getElementById('modal-cancel');
+
+      const close = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+
+      confirmBtn.onclick = () => {
+        onConfirm();
+        close();
+      };
+      cancelBtn.onclick = close;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Lỗi lưu localStorage:', e);
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.budget = typeof parsed.budget === 'number' ? parsed.budget : SAMPLE_DATA.budget;
+          state.expenses = Array.isArray(parsed.expenses) ? parsed.expenses : [];
+          state.customCategories = Array.isArray(parsed.customCategories) ? parsed.customCategories : [];
+        } else {
+          state = {
+            budget: SAMPLE_DATA.budget,
+            expenses: JSON.parse(JSON.stringify(SAMPLE_DATA.expenses)),
+            customCategories: []
+          };
+          saveState();
+        }
+      } catch (e) {
+        state = {
+          budget: SAMPLE_DATA.budget,
+          expenses: JSON.parse(JSON.stringify(SAMPLE_DATA.expenses)),
+          customCategories: []
+        };
+      }
+    }
+
+    function renderCategoryPills() {
+      const container = document.getElementById('category-pills');
+      const allCats = getAllCategories();
+      let selected = document.getElementById('selected-category').value;
+
+      if (!allCats.some(c => c.name === selected) && allCats.length > 0) {
+        selected = allCats[0].name;
+        document.getElementById('selected-category').value = selected;
+      }
+
+      const catButtons = allCats.map(cat => {
+        const isActive = cat.name === selected;
+        return `
+          <button
+            type="button"
+            onclick="selectCategory('${escapeAttr(cat.name)}')"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold border transition active:scale-95 flex items-center gap-1.5 ${
+              isActive
+                ? 'bg-bento-olive text-white border-bento-olive shadow-xs'
+                : 'bg-white text-stone-700 border-stone-200 hover:border-bento-olive/50'
+            }"
+          >
+            <span>${cat.emoji}</span>
+            <span>${escapeHTML(cat.name)}</span>
+          </button>
+        `;
+      }).join('');
+
+      const addBtn = `
+        <button
+          type="button"
+          onclick="openCategoryModal()"
+          class="px-3 py-1.5 rounded-xl text-xs font-extrabold border border-dashed border-bento-coral bg-bento-coralSoft text-bento-coralDeep hover:bg-rose-100 active:scale-95 transition flex items-center gap-1"
+        >
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+          <span>Thêm</span>
+        </button>
+      `;
+
+      container.innerHTML = catButtons + addBtn;
+    }
+
+    function selectCategory(categoryName) {
+      document.getElementById('selected-category').value = categoryName;
+      renderCategoryPills();
+    }
+
+    function openCategoryModal() {
+      const modal = document.getElementById('category-modal');
+      document.getElementById('new-cat-name').value = '';
+      renderEmojiPicker();
+      renderColorPicker();
+      renderCustomCategoriesManageList();
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('new-cat-name').focus(), 100);
+    }
+
+    function closeCategoryModal() {
+      const modal = document.getElementById('category-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderEmojiPicker() {
+      const container = document.getElementById('emoji-picker');
+      const currentEmoji = document.getElementById('selected-cat-emoji').value;
+      container.innerHTML = EMOJI_OPTIONS.map(emoji => {
+        const active = emoji === currentEmoji;
+        return `
+          <button
+            type="button"
+            onclick="selectCatEmoji('${emoji}')"
+            class="h-9 rounded-xl text-base flex items-center justify-center transition ${
+              active ? 'bg-bento-lime ring-2 ring-bento-olive scale-105' : 'bg-white hover:bg-stone-100'
+            }"
+          >
+            ${emoji}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCatEmoji(emoji) {
+      document.getElementById('selected-cat-emoji').value = emoji;
+      renderEmojiPicker();
+    }
+
+    function renderColorPicker() {
+      const container = document.getElementById('color-picker');
+      const currentColor = document.getElementById('selected-cat-color').value;
+      container.innerHTML = PALETTE_COLORS.map(color => {
+        const active = color.toLowerCase() === currentColor.toLowerCase();
+        return `
+          <button
+            type="button"
+            onclick="selectCatColor('${color}')"
+            style="background-color: ${color};"
+            class="w-7 h-7 rounded-full transition flex items-center justify-center ${
+              active ? 'ring-2 ring-offset-2 ring-stone-800 scale-110' : 'opacity-85 hover:opacity-100'
+            }"
+          >
+            ${active ? '<svg class="w-3.5 h-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>' : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCatColor(color) {
+      document.getElementById('selected-cat-color').value = color;
+      renderColorPicker();
+    }
+
+    function renderCustomCategoriesManageList() {
+      const wrap = document.getElementById('custom-cat-manage-wrap');
+      const list = document.getElementById('custom-cat-manage-list');
+
+      if (state.customCategories.length === 0) {
+        wrap.classList.add('hidden');
+        return;
+      }
+
+      wrap.classList.remove('hidden');
+      list.innerHTML = state.customCategories.map(cat => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold bg-bento-bg border border-stone-200 text-stone-700">
+          <span>${cat.emoji} ${escapeHTML(cat.name)}</span>
+          <button type="button" onclick="deleteCustomCategory('${cat.id}')" class="text-stone-400 hover:text-bento-coralDeep font-bold ml-0.5" title="Xóa danh mục này">×</button>
+        </span>
+      `).join('');
+    }
+
+    document.getElementById('new-category-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const rawName = document.getElementById('new-cat-name').value.trim();
+      const emoji = document.getElementById('selected-cat-emoji').value;
+      const color = document.getElementById('selected-cat-color').value;
+
+      if (!rawName) {
+        showToast('Vui lòng nhập tên danh mục', 'error');
+        return;
+      }
+
+      const exists = getAllCategories().some(c => c.name.toLowerCase() === rawName.toLowerCase());
+      if (exists) {
+        showToast('Danh mục này đã tồn tại rồi!', 'error');
+        return;
+      }
+
+      const newCat = {
+        id: 'custom_' + Date.now(),
+        name: rawName,
+        emoji: emoji,
+        color: color,
+        isCustom: true
+      };
+
+      state.customCategories.push(newCat);
+      saveState();
+
+      selectCategory(newCat.name);
+      closeCategoryModal();
+      renderAll();
+      showToast(`Đã thêm danh mục "${newCat.name}"`);
+    });
+
+    function deleteCustomCategory(catId) {
+      const target = state.customCategories.find(c => c.id === catId);
+      if (!target) return;
+
+      state.customCategories = state.customCategories.filter(c => c.id !== catId);
+      saveState();
+      renderCategoryPills();
+      renderCustomCategoriesManageList();
+      renderAll();
+      showToast(`Đã xóa danh mục "${target.name}"`);
+    }
+
+    function enableBudgetEdit() {
+      const displayEl = document.getElementById('summary-budget-display');
+      const inputEl = document.getElementById('summary-budget-input');
+
+      if (!inputEl.classList.contains('hidden')) return;
+
+      displayEl.classList.add('hidden');
+      inputEl.classList.remove('hidden');
+      inputEl.value = state.budget > 0 ? state.budget.toLocaleString('en-US') : '';
+      inputEl.focus();
+      inputEl.select();
+    }
+
+    function commitBudgetEdit() {
+      const displayEl = document.getElementById('summary-budget-display');
+      const inputEl = document.getElementById('summary-budget-input');
+
+      if (inputEl.classList.contains('hidden')) return;
+
+      state.budget = parseNumberInput(inputEl.value);
+      saveState();
+
+      inputEl.classList.add('hidden');
+      displayEl.classList.remove('hidden');
+      renderAll();
+      showToast('Đã cập nhật ngân sách dự kiến');
+    }
+
+    const budgetInputEl = document.getElementById('summary-budget-input');
+    budgetInputEl.addEventListener('input', (e) => {
+      e.target.value = formatNumberInput(e.target.value);
+      state.budget = parseNumberInput(e.target.value);
+      saveState();
+      renderSummary();
+    });
+    budgetInputEl.addEventListener('blur', commitBudgetEdit);
+    budgetInputEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        commitBudgetEdit();
+      } else if (e.key === 'Escape') {
+        document.getElementById('summary-budget-input').classList.add('hidden');
+        document.getElementById('summary-budget-display').classList.remove('hidden');
+        renderSummary();
+      }
+    });
+
+    document.getElementById('place-min').addEventListener('input', (e) => {
+      e.target.value = formatNumberInput(e.target.value);
+    });
+    document.getElementById('place-max').addEventListener('input', (e) => {
+      e.target.value = formatNumberInput(e.target.value);
+    });
+
+    document.getElementById('expense-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const editingId = document.getElementById('editing-id').value;
+      const name = document.getElementById('place-name').value.trim();
+      const minAmount = parseNumberInput(document.getElementById('place-min').value);
+      const rawMax = parseNumberInput(document.getElementById('place-max').value);
+      const maxAmount = rawMax > 0 ? Math.max(minAmount, rawMax) : minAmount;
+      const category = document.getElementById('selected-category').value;
+
+      if (!name) {
+        showToast('Vui lòng nhập tên quán hoặc địa điểm', 'error');
+        return;
+      }
+      if (minAmount <= 0) {
+        showToast('Vui lòng nhập giá Min lớn hơn 0', 'error');
+        return;
+      }
+
+      if (editingId) {
+        state.expenses = state.expenses.map(item =>
+          item.id === editingId ? { ...item, name, minAmount, maxAmount, category } : item
+        );
+        saveState();
+        cancelEdit();
+        renderAll();
+        showToast('Đã cập nhật khoản chi phí');
+      } else {
+        const newItem = {
+          id: String(Date.now()),
+          name,
+          minAmount,
+          maxAmount,
+          category
+        };
+        state.expenses.push(newItem);
+        saveState();
+
+        document.getElementById('place-name').value = '';
+        document.getElementById('place-min').value = '';
+        document.getElementById('place-max').value = '';
+        document.getElementById('place-name').focus();
+        renderAll();
+        showToast('Đã thêm vào chi phí dự kiến');
+      }
+    });
+
+    function startEdit(id) {
+      const item = state.expenses.find(x => x.id === id);
+      if (!item) return;
+
+      document.getElementById('editing-id').value = item.id;
+      document.getElementById('place-name').value = item.name;
+      document.getElementById('place-min').value = getItemMin(item).toLocaleString('en-US');
+      document.getElementById('place-max').value = getItemMax(item).toLocaleString('en-US');
+      selectCategory(item.category);
+
+      document.getElementById('submit-btn-text').textContent = 'Lưu thay đổi';
+      document.getElementById('cancel-edit-btn').classList.remove('hidden');
+      document.getElementById('place-name').focus();
+    }
+
+    function cancelEdit() {
+      document.getElementById('editing-id').value = '';
+      document.getElementById('place-name').value = '';
+      document.getElementById('place-min').value = '';
+      document.getElementById('place-max').value = '';
+      document.getElementById('submit-btn-text').textContent = 'Thêm vào chi phí dự kiến';
+      document.getElementById('cancel-edit-btn').classList.add('hidden');
+    }
+
+    function deleteExpense(id) {
+      const item = state.expenses.find(x => x.id === id);
+      if (!item) return;
+
+      openConfirmModal(
+        'Xóa khoản chi phí?',
+        `Bạn có chắc muốn xóa "${item.name}" (${formatItemRange(item)}) không?`,
+        () => {
+          state.expenses = state.expenses.filter(x => x.id !== id);
+          if (document.getElementById('editing-id').value === id) {
+            cancelEdit();
+          }
+          saveState();
+          renderAll();
+          showToast('Đã xóa khoản chi phí');
+        }
+      );
+    }
+
+    function askClearSample() {
+      openConfirmModal(
+        'Xóa tất cả chi phí?',
+        'Danh sách chi phí dự kiến hiện tại sẽ được xóa trắng để bạn tự nhập từ đầu.',
+        () => {
+          state.expenses = [];
+          cancelEdit();
+          saveState();
+          renderAll();
+          showToast('Đã xóa danh sách chi phí');
+        }
+      );
+    }
+
+    function askResetSample() {
+      openConfirmModal(
+        'Khôi phục dữ liệu mẫu?',
+        'Khôi phục ngân sách và 16 khoản chi phí mẫu Đà Lạt của bạn.',
+        () => {
+          state.budget = SAMPLE_DATA.budget;
+          state.expenses = JSON.parse(JSON.stringify(SAMPLE_DATA.expenses));
+          cancelEdit();
+          saveState();
+          renderAll();
+          showToast('Đã khôi phục dữ liệu mẫu');
+        }
+      );
+    }
+
+    function formatSignedVND(num) {
+      return (num >= 0 ? '+' : '-') + formatVND(Math.abs(num));
+    }
+
+    function renderSummary() {
+      const { totalMin, totalMax } = calculateMinMaxTotals();
+      const remAtMax = state.budget - totalMax; // Dư ít nhất (khi chi chạm Max)
+      const remAtMin = state.budget - totalMin; // Dư nhiều nhất (khi chi ở mức Min)
+
+      document.getElementById('summary-expense').textContent = `-${formatVND(totalMin)} ~ -${formatVND(totalMax)}`;
+      document.getElementById('summary-budget-display').textContent = `+${formatVND(state.budget)}`;
+      document.getElementById('total-min-expense').textContent = formatVND(totalMin);
+      document.getElementById('total-max-expense').textContent = formatVND(totalMax);
+      document.getElementById('item-count-badge').textContent = `${state.expenses.length} mục`;
+
+      const remainingEl = document.getElementById('summary-remaining');
+      remainingEl.textContent = `${formatSignedVND(remAtMax)} ~ ${formatSignedVND(remAtMin)}`;
+      remainingEl.className = remAtMax < 0
+        ? 'text-xs sm:text-base font-extrabold text-bento-coralDeep tabular-nums text-right'
+        : 'text-xs sm:text-base font-extrabold text-bento-oliveDeep tabular-nums text-right';
+    }
+
+    function renderExpenseList() {
+      const listEl = document.getElementById('expense-list');
+
+      if (state.expenses.length === 0) {
+        listEl.innerHTML = `
+          <div class="py-10 text-center">
+            <p class="text-sm font-semibold text-stone-500">Chưa có khoản chi phí dự kiến nào</p>
+            <p class="text-xs text-stone-400 mt-1">Nhập tên quán, giá Min - Max và chọn danh mục ở trên để bắt đầu.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = state.expenses.map(item => {
+        const cat = getCategoryInfo(item.category);
+        return `
+          <div class="py-3 flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-3 min-w-0">
+              <div
+                style="background-color: ${cat.color}18; color: ${cat.color}; border-color: ${cat.color}35;"
+                class="w-10 h-10 rounded-2xl border flex items-center justify-center text-lg shrink-0"
+              >
+                ${cat.emoji}
+              </div>
+              <div class="min-w-0">
+                <p class="text-sm font-bold text-stone-800 truncate">${escapeHTML(item.name)}</p>
+                <span
+                  style="background-color: ${cat.color}15; color: ${cat.color};"
+                  class="inline-block mt-0.5 text-[11px] font-bold px-2 py-0.5 rounded-full"
+                >
+                  ${escapeHTML(item.category)}
+                </span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="text-xs sm:text-sm font-extrabold text-stone-800 tabular-nums text-right">${formatItemRange(item)}</span>
+              <div class="flex items-center gap-0.5">
+                <button
+                  type="button"
+                  onclick="startEdit('${item.id}')"
+                  title="Sửa"
+                  class="p-1.5 rounded-xl text-stone-400 hover:text-bento-oliveDeep hover:bg-bento-lime transition"
+                >
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  onclick="deleteExpense('${item.id}')"
+                  title="Xóa"
+                  class="p-1.5 rounded-xl text-stone-400 hover:text-bento-coralDeep hover:bg-bento-coralSoft transition"
+                >
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderChartAndBreakdown() {
+      const chartWrapper = document.getElementById('chart-wrapper');
+      const emptyMsg = document.getElementById('empty-chart-msg');
+      const breakdownEl = document.getElementById('category-breakdown-list');
+
+      const { totalMax } = calculateMinMaxTotals();
+
+      if (totalMax <= 0) {
+        chartWrapper.classList.add('hidden');
+        emptyMsg.classList.remove('hidden');
+        breakdownEl.innerHTML = '';
+        if (chartInstance) {
+          chartInstance.destroy();
+          chartInstance = null;
+        }
+        return;
+      }
+
+      chartWrapper.classList.remove('hidden');
+      emptyMsg.classList.add('hidden');
+
+      const map = new Map();
+      state.expenses.forEach(item => {
+        const current = map.get(item.category) || { min: 0, max: 0 };
+        current.min += getItemMin(item);
+        current.max += getItemMax(item);
+        map.set(item.category, current);
+      });
+
+      const grouped = Array.from(map.entries())
+        .map(([name, sums]) => {
+          const info = getCategoryInfo(name);
+          return {
+            name,
+            min: sums.min,
+            max: sums.max,
+            emoji: info.emoji
+          };
+        })
+        .sort((a, b) => b.max - a.max);
+
+      breakdownEl.innerHTML = grouped.map(cat => `
+        <div class="px-4 sm:px-5 py-3 flex items-center justify-between gap-2 hover:bg-bento-bg/50 transition">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="text-base shrink-0">${cat.emoji}</span>
+            <span class="text-xs sm:text-sm font-bold text-stone-800 truncate">${escapeHTML(cat.name)}</span>
+          </div>
+          <div class="flex items-center gap-3 shrink-0 text-xs sm:text-sm tabular-nums">
+            <span class="font-bold text-bento-oliveDeep" title="Tổng Min">${formatVND(cat.min)}</span>
+            <span class="text-stone-300">|</span>
+            <span class="font-extrabold text-bento-coralDeep" title="Tổng Max">${formatVND(cat.max)}</span>
+          </div>
+        </div>
+      `).join('');
+
+      if (typeof Chart !== 'undefined') {
+        const ctx = document.getElementById('expenseChart').getContext('2d');
+        if (chartInstance) {
+          chartInstance.destroy();
+        }
+
+        chartInstance = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: grouped.map(g => `${g.emoji} ${g.name}`),
+            datasets: [
+              {
+                label: 'Min',
+                data: grouped.map(g => g.min),
+                backgroundColor: '#587A14',
+                borderRadius: 8,
+                maxBarThickness: 22
+              },
+              {
+                label: 'Max',
+                data: grouped.map(g => g.max),
+                backgroundColor: '#F77088',
+                borderRadius: 8,
+                maxBarThickness: 22
+              }
+            ]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                display: false
+              },
+              datalabels: {
+                display: false
+              },
+              tooltip: {
+                backgroundColor: '#292524',
+                padding: 10,
+                cornerRadius: 12,
+                callbacks: {
+                  label: (context) => ` ${context.dataset.label}: ${formatVND(context.parsed.x || 0)}`
+                }
+              }
+            },
+            scales: {
+              x: {
+                grid: { color: '#E7E5E4' },
+                ticks: {
+                  font: { family: '"Be Vietnam Pro", sans-serif', size: 10 },
+                  callback: (val) => val >= 1000000 ? (val / 1000000) + 'tr' : Math.round(val / 1000) + 'k'
+                }
+              },
+              y: {
+                grid: { display: false },
+                ticks: {
+                  font: { family: '"Be Vietnam Pro", sans-serif', size: 11, weight: '600' },
+                  color: '#44403C'
+                }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    function renderAll() {
+      renderSummary();
+      renderExpenseList();
+      renderChartAndBreakdown();
+    }
+
+    loadState();
+    renderCategoryPills();
+    renderAll();
+  </script>
+</body>
+</html>
