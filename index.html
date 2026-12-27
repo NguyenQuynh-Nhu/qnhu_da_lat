@@ -8,8 +8,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
 
   <script>
     tailwind.config = {
@@ -59,7 +57,7 @@
     </div>
   </div>
 
-<!-- Modal Mã QR Quỹ MoMo (Cố định, chỉ xem) -->
+  <!-- Modal Mã QR Quỹ MoMo -->
   <div id="qr-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4" onclick="if (event.target === this) closeQrModal()">
     <div class="bg-white rounded-[26px] max-w-md w-full p-5 sm:p-6 shadow-2xl border border-pink-100 space-y-4">
       <div class="flex items-center justify-between">
@@ -89,6 +87,7 @@
       </div>
     </div>
   </div>
+
   <!-- Modal Thêm Danh Mục Mới -->
   <div id="category-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
     <div class="bg-white rounded-[26px] max-w-md w-full p-5 sm:p-6 shadow-2xl border border-sky-100">
@@ -294,7 +293,6 @@
 
       <div id="expense-list" class="divide-y divide-pink-50 max-h-[420px] overflow-y-auto pr-0.5"></div>
 
-      <!-- TỔNG CHI PHÍ DỰ KIẾN CÁ NHÂN: 2 CỘT MIN - MAX -->
       <div class="mt-4 rounded-[22px] bg-gradient-to-r from-cute-skySoft/80 to-cute-pinkSoft/80 border border-pink-100 p-3.5 sm:p-4">
         <p class="text-sm sm:text-[15px] font-extrabold text-slate-700 mb-2.5">
           Tổng chi phí dự kiến cá nhân (Min – Max)
@@ -312,7 +310,7 @@
       </div>
     </section>
 
-    <!-- 4. QUỸ CHUNG CHUYẾN ĐI: KHUNG BAO TOÀN BỘ TIÊU ĐỀ, TỔNG QUAN VÀ A/B/C -->
+    <!-- 4. QUỸ CHUNG CHUYẾN ĐI -->
     <section aria-label="Quỹ chung chuyến đi" class="bg-white rounded-[26px] p-4 sm:p-5 shadow-xs border border-pink-100 space-y-4">
       <div class="flex items-center justify-between gap-2">
         <div>
@@ -398,7 +396,7 @@
         <div id="fund-members-list" class="divide-y divide-sky-100/80 bg-white/95 rounded-2xl px-3 border border-sky-100/80"></div>
       </div>
 
-      <!-- Phần B: Rút từ quỹ chung để tiêu chung -->
+      <!-- Phần B: Rút từ quỹ chung (Hỗ trợ chia đều & chia theo từng người) -->
       <div class="rounded-[22px] bg-cute-pinkSoft/35 border border-pink-100 p-3.5 sm:p-4 space-y-3">
         <div class="flex items-center justify-between">
           <h3 class="text-sm sm:text-base font-extrabold text-cute-pinkDeep flex items-center gap-1.5">
@@ -407,14 +405,14 @@
           <span id="fund-out-count" class="text-xs sm:text-sm font-bold text-cute-pinkDeep">0 khoản</span>
         </div>
 
-        <form id="fund-out-form" class="space-y-2">
+        <form id="fund-out-form" class="space-y-2.5">
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
             <div class="sm:col-span-5">
               <input
                 id="withdraw-reason"
                 type="text"
                 required
-                placeholder="Chi việc gì? (VD: Cọc khách sạn...)"
+                placeholder="Chi việc gì? (VD: Đi cafe, Ăn tối...)"
                 class="w-full rounded-xl border border-pink-200/90 bg-white px-3 py-2.5 text-sm sm:text-[15px] font-semibold text-slate-800 placeholder:text-slate-400 placeholder:font-normal focus:outline-none focus:border-cute-pink focus:ring-2 focus:ring-cute-pink/25 transition"
               />
             </div>
@@ -437,18 +435,53 @@
               />
             </div>
           </div>
+
+          <!-- Chọn kiểu chia tiền -->
+          <div class="bg-white/80 border border-pink-200/70 rounded-xl p-2 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-600 pl-1">Cách tính tiền:</span>
+            <div class="flex items-center gap-1.5">
+              <button
+                type="button"
+                id="split-mode-equal-btn"
+                onclick="setSplitMode('equal')"
+                class="px-3 py-1.5 rounded-lg text-xs font-bold bg-cute-pink text-white transition"
+              >
+                Chia đều nhóm
+              </button>
+              <button
+                type="button"
+                id="split-mode-custom-btn"
+                onclick="setSplitMode('custom')"
+                class="px-3 py-1.5 rounded-lg text-xs font-bold bg-pink-50 text-cute-pinkDeep hover:bg-pink-100 transition"
+              >
+                Nhập riêng từng người
+              </button>
+            </div>
+            <input type="hidden" id="withdraw-split-mode" value="equal" />
+          </div>
+
+          <!-- Khung nhập riêng cho từng thành viên (chỉ hiện khi chọn 'custom') -->
+          <div id="custom-split-container" class="hidden rounded-2xl bg-white border border-pink-200/90 p-3 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-slate-700">Nhập số tiền mỗi người (ai không dùng để 0):</span>
+              <span id="custom-split-sum-badge" class="font-extrabold text-cute-skyDeep tabular-nums">Đã nhập: 0đ</span>
+            </div>
+            <div id="custom-split-inputs" class="grid grid-cols-2 gap-2"></div>
+            <p id="custom-split-warning" class="hidden text-xs font-semibold text-rose-500"></p>
+          </div>
+
           <button
             type="submit"
             class="w-full bg-cute-pink hover:bg-cute-pinkDeep text-white font-bold text-sm sm:text-[15px] py-2.5 px-4 rounded-xl shadow-xs active:scale-[0.99] transition"
           >
-            - Rút quỹ tiêu chung
+            - Rút quỹ tiêu
           </button>
         </form>
 
-        <div id="fund-withdrawals-list" class="divide-y divide-pink-100/80 bg-white/95 rounded-2xl px-3 border border-pink-100/80 max-h-[260px] overflow-y-auto"></div>
+        <div id="fund-withdrawals-list" class="divide-y divide-pink-100/80 bg-white/95 rounded-2xl px-3 border border-pink-100/80 max-h-[300px] overflow-y-auto"></div>
       </div>
 
-      <!-- Phần C: Số tiền mỗi người cần trả thêm (Chia đều các khoản rút tiêu chung) -->
+      <!-- Phần C: Số tiền mỗi người cần trả thêm -->
       <div class="rounded-[22px] bg-cute-lavenderSoft/45 border border-purple-200/70 p-3.5 sm:p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -456,11 +489,11 @@
               <span>⚖️</span><span>Số tiền mỗi người cần trả thêm</span>
             </h3>
             <p class="text-xs text-slate-500 mt-0.5">
-              Chia đều tổng rút tiêu chung cho <strong id="share-member-count" class="text-slate-700">8</strong> người → đối chiếu phần đã góp
+              Tổng hợp cả khoản chia đều (<strong id="share-member-count" class="text-slate-700">8</strong> người) & khoản nhập riêng
             </p>
           </div>
           <span id="share-per-person-badge" class="text-xs sm:text-sm font-extrabold px-3 py-1 rounded-full bg-white text-cute-lavenderDeep border border-purple-200/80 tabular-nums">
-            0đ / người
+            Phần đều: 0đ / người
           </span>
         </div>
 
@@ -481,35 +514,6 @@
 
         <div id="member-settlement-list" class="divide-y divide-purple-100/80 bg-white/95 rounded-2xl px-3 border border-purple-100/90"></div>
       </div>
-    </section>
-
-    <!-- 5. BIỂU ĐỒ 2 CỘT MIN - MAX & THỐNG KÊ DANH MỤC -->
-    <section aria-label="Biểu đồ Min Max theo danh mục" class="bg-white rounded-[26px] shadow-xs border border-pink-100 overflow-hidden">
-      <div class="border-b border-pink-100 flex items-center justify-between px-4 sm:px-5 py-3.5 bg-gradient-to-r from-cute-skySoft/60 to-cute-pinkSoft/60">
-        <span class="text-sm sm:text-base font-extrabold text-slate-800">
-          Biểu đồ Chi phí Min – Max
-        </span>
-        <div class="flex items-center gap-3 text-xs font-bold">
-          <span class="inline-flex items-center gap-1 text-cute-skyDeep">
-            <span class="w-2.5 h-2.5 rounded-xs bg-cute-sky inline-block"></span> Min
-          </span>
-          <span class="inline-flex items-center gap-1 text-cute-pinkDeep">
-            <span class="w-2.5 h-2.5 rounded-xs bg-cute-pink inline-block"></span> Max
-          </span>
-        </div>
-      </div>
-
-      <div class="p-4 sm:p-6">
-        <div id="chart-wrapper" class="relative w-full h-[320px] sm:h-[360px]">
-          <canvas id="expenseChart"></canvas>
-        </div>
-        <p id="empty-chart-msg" class="hidden text-sm sm:text-base font-medium text-slate-400 py-10 text-center">
-          Chưa có khoản chi phí nào để vẽ biểu đồ.
-        </p>
-      </div>
-
-      <!-- Bảng thống kê 2 cột Min - Max từng danh mục -->
-      <div id="category-breakdown-list" class="divide-y divide-pink-50 border-t border-pink-100"></div>
     </section>
 
     <footer class="bg-gradient-to-r from-cute-skySoft to-cute-pinkSoft rounded-[22px] px-4 py-3.5 border border-pink-100 flex items-center justify-between text-xs sm:text-sm">
@@ -541,19 +545,17 @@
       '🍰', '🧋', '🍢', '🥑', '🌸', '🧣', '💊'
     ];
 
-    // ================= DỮ LIỆU MẪU =================
     const SAMPLE_DATA = {
       budget: 3000000,
-      expenses: [
+   expenses: [
         { id: '1',  name: 'Khách sạn',                  minAmount: 500000, maxAmount: 520000, category: 'Khách sạn' },
-        { id: '2',  name: 'Thuê xe máy 2 ngày',         minAmount: 180000, maxAmount: 200000, category: 'Di chuyển' },
+        { id: '2',  name: 'Thuê xe máy 2 ngày',         minAmount: 300000, maxAmount: 300000, category: 'Di chuyển' },
         { id: '3',  name: 'Ăn sáng day 1',              minAmount: 30000,  maxAmount: 50000,  category: 'Ăn sáng' },
         { id: '4',  name: 'Ăn trưa day 1',              minAmount: 150000, maxAmount: 200000, category: 'Ăn trưa' },
         { id: '5',  name: 'Đi chơi trượt,... day1',     minAmount: 150000, maxAmount: 250000, category: 'Đi chơi' },
         { id: '6',  name: 'Ăn tối day1',                minAmount: 150000, maxAmount: 200000, category: 'Ăn tối' },
-        { id: '7',  name: 'Đi ăn vặt',                  minAmount: 50000,  maxAmount: 100000,  category: 'Ăn vặt' },
-        { id: '8',  name: 'Đi săn mây sáng day2',       minAmount: 100000, maxAmount: 200000, category: 'Đi chơi' },
-        { id: '9',  name: 'Đi ăn sáng day 2',           minAmount: 30000,  maxAmount: 50000,  category: 'Ăn sáng' },
+        { id: '7',  name: 'Đi ăn vặt',                  minAmount: 50000,  maxAmount: 100000, category: 'Ăn vặt' },
+        { id: '8',  name: 'Đi tour săn mây sáng day 2', minAmount: 200000, maxAmount: 200000, category: 'Đi chơi' },
         { id: '10', name: 'Đi ăn trưa day 2',           minAmount: 150000, maxAmount: 250000, category: 'Ăn trưa' },
         { id: '11', name: 'Đi cafe day 2',              minAmount: 100000, maxAmount: 150000, category: 'Đi cafe' },
         { id: '12', name: 'Mua đồ về nhậu',             minAmount: 150000, maxAmount: 200000, category: 'Ăn tối' },
@@ -561,11 +563,10 @@
         { id: '14', name: 'Đi ăn trưa day 3',           minAmount: 150000, maxAmount: 200000, category: 'Ăn trưa' },
         { id: '15', name: 'Đi taxi',                    minAmount: 100000, maxAmount: 180000, category: 'Di chuyển' },
         { id: '16', name: 'Tiền xăng',                  minAmount: 50000,  maxAmount: 100000, category: 'Di chuyển' },
-        { id: '17', name: 'Dự trù',                     minAmount: 150000, maxAmount: 200000, category: 'Khác' }
+        { id: '17', name: 'Dự trù',                     minAmount: 150000, maxAmount: 200000, category: 'Khác' },
+        { id: '18', name: 'Thuê máy ảnh',               minAmount: 120000, maxAmount: 120000, category: 'Đi chơi' }
       ],
-      rosterMembers: [
-        'H Như', 'N Như', 'Ngân', 'Pa', 'Uyên', 'Minh', 'Ly', 'Quân'
-      ],
+      rosterMembers: ['H Như', 'N Như', 'Ngân', 'Pa', 'Uyên', 'Minh', 'Ly', 'Quân'],
       fundMembers: [
         { id: 'm1', name: 'H Như', amount: 500000 },
         { id: 'm2', name: 'N Như', amount: 500000 },
@@ -577,13 +578,11 @@
         { id: 'm8', name: 'Ngân',  amount: 500000 }
       ],
       fundWithdrawals: [
-        { id: 'w1', reason: 'Cọc khách sạn', amount: 2000000, by: 'H Như' },
-        { id: 'w2', reason: 'Cọc xe máy',    amount: 700000,  by: 'H Như' }
+        { id: 'w1', reason: 'Cọc khách sạn', amount: 2000000, by: 'H Như', splitType: 'equal', customShares: {} },
+        { id: 'w2', reason: 'Cọc xe máy',    amount: 700000,  by: 'H Như', splitType: 'equal', customShares: {} }
       ]
     };
-    // ================= KẾT THÚC DỮ LIỆU MẪU =================
 
-// Dữ liệu QR cố định của nhóm: dán link ảnh hoặc chuỗi base64 vào đây
     const MOMO_QR_IMAGE_URL = '/qr-momo.jpg';
 
     function openQrModal() {
@@ -611,7 +610,7 @@
       modal.classList.remove('flex');
     }
 
-    const STORAGE_KEY = 'di_da_lat_cute_v6';
+    const STORAGE_KEY = 'di_da_lat_cute_v7';
 
     let state = {
       budget: SAMPLE_DATA.budget,
@@ -621,8 +620,6 @@
       fundMembers: [],
       fundWithdrawals: []
     };
-
-    let chartInstance = null;
 
     function normalizeSampleMembers(members) {
       const merged = [];
@@ -637,10 +634,7 @@
       return merged;
     }
 
-    function getItemMin(item) {
-      return Number(item.minAmount ?? item.amount) || 0;
-    }
-
+    function getItemMin(item) { return Number(item.minAmount ?? item.amount) || 0; }
     function getItemMax(item) {
       if (item.maxAmount !== undefined && item.maxAmount !== null && item.maxAmount !== '') {
         return Number(item.maxAmount) || 0;
@@ -656,68 +650,39 @@
       }, { totalMin: 0, totalMax: 0 });
     }
 
-    function getAllCategories() {
-      return [...DEFAULT_CATEGORIES, ...state.customCategories];
-    }
-
+    function getAllCategories() { return [...DEFAULT_CATEGORIES, ...state.customCategories]; }
     function getCategoryInfo(name) {
-      return getAllCategories().find(c => c.name === name) || {
-        name: name,
-        emoji: '📌',
-        color: '#F472B6',
-        isCustom: false
-      };
+      return getAllCategories().find(c => c.name === name) || { name, emoji: '📌', color: '#F472B6', isCustom: false };
     }
 
-    function formatVND(num) {
-      return Math.round(num).toLocaleString('en-US') + 'đ';
-    }
-
+    function formatVND(num) { return Math.round(num).toLocaleString('en-US') + 'đ'; }
+    function formatSignedVND(num) { return (num >= 0 ? '+' : '-') + formatVND(Math.abs(num)); }
     function formatItemRange(item) {
       const minV = getItemMin(item);
       const maxV = getItemMax(item);
-      if (minV === maxV) return formatVND(minV);
-      return `${formatVND(minV)} – ${formatVND(maxV)}`;
+      return minV === maxV ? formatVND(minV) : `${formatVND(minV)} – ${formatVND(maxV)}`;
     }
-
     function formatNumberInput(val) {
       const digits = String(val).replace(/\D/g, '');
-      if (!digits) return '';
-      return Number(digits).toLocaleString('en-US');
+      return digits ? Number(digits).toLocaleString('en-US') : '';
     }
-
     function parseNumberInput(val) {
       const digits = String(val).replace(/\D/g, '');
       return digits ? Number(digits) : 0;
     }
-
     function escapeHTML(str) {
-      return String(str)
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"');
+      return String(str).replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>').replace(/"/g, '"');
     }
-
-    function escapeAttr(str) {
-      return String(str).replace(/'/g, "\\'").replace(/"/g, '"');
-    }
+    function escapeAttr(str) { return String(str).replace(/'/g, "\\'").replace(/"/g, '"'); }
 
     function showToast(message, type = 'success') {
       const container = document.getElementById('toast-container');
       const toast = document.createElement('div');
-      const bgClass = type === 'error'
-        ? 'bg-cute-pinkDeep text-white'
-        : 'bg-cute-skyDeep text-white';
-
+      const bgClass = type === 'error' ? 'bg-cute-pinkDeep text-white' : 'bg-cute-skyDeep text-white';
       toast.className = `${bgClass} px-4 py-3 rounded-2xl shadow-lg text-sm font-semibold flex items-center justify-between gap-2 transition-all duration-300 opacity-0 translate-y-2`;
       toast.innerHTML = `<span>${escapeHTML(message)}</span>`;
       container.appendChild(toast);
-
-      requestAnimationFrame(() => {
-        toast.classList.remove('opacity-0', 'translate-y-2');
-      });
-
+      requestAnimationFrame(() => toast.classList.remove('opacity-0', 'translate-y-2'));
       setTimeout(() => {
         toast.classList.add('opacity-0', '-translate-y-2');
         setTimeout(() => toast.remove(), 300);
@@ -728,31 +693,15 @@
       const modal = document.getElementById('confirm-modal');
       document.getElementById('modal-title').textContent = title;
       document.getElementById('modal-desc').textContent = desc;
-
-      const confirmBtn = document.getElementById('modal-confirm');
-      const cancelBtn = document.getElementById('modal-cancel');
-
-      const close = () => {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      };
-
-      confirmBtn.onclick = () => {
-        onConfirm();
-        close();
-      };
-      cancelBtn.onclick = close;
-
+      const close = () => { modal.classList.add('hidden'); modal.classList.remove('flex'); };
+      document.getElementById('modal-confirm').onclick = () => { onConfirm(); close(); };
+      document.getElementById('modal-cancel').onclick = close;
       modal.classList.remove('hidden');
       modal.classList.add('flex');
     }
 
     function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        console.error('Lỗi lưu localStorage:', e);
-      }
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { console.error(e); }
     }
 
     function loadState() {
@@ -789,48 +738,30 @@
       }
     }
 
+    // ================= DANH MỤC & NGÂN SÁCH =================
     function renderCategoryPills() {
       const container = document.getElementById('category-pills');
       const allCats = getAllCategories();
       let selected = document.getElementById('selected-category').value;
-
       if (!allCats.some(c => c.name === selected) && allCats.length > 0) {
         selected = allCats[0].name;
         document.getElementById('selected-category').value = selected;
       }
-
-      const catButtons = allCats.map(cat => {
+      container.innerHTML = allCats.map(cat => {
         const isActive = cat.name === selected;
         return `
-          <button
-            type="button"
-            onclick="selectCategory('${escapeAttr(cat.name)}')"
+          <button type="button" onclick="selectCategory('${escapeAttr(cat.name)}')"
             class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition active:scale-95 flex items-center gap-1.5 ${
-              isActive
-                ? 'bg-cute-sky text-white border-cute-sky shadow-xs'
-                : 'bg-white text-slate-700 border-sky-100 hover:border-cute-sky'
-            }"
-          >
-            <span>${cat.emoji}</span>
-            <span>${escapeHTML(cat.name)}</span>
-          </button>
-        `;
-      }).join('');
-
-      const addBtn = `
-        <button
-          type="button"
-          onclick="openCategoryModal()"
-          class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold border border-dashed border-cute-pink bg-cute-pinkSoft text-cute-pinkDeep hover:bg-cute-pinkMid active:scale-95 transition flex items-center gap-1"
-        >
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
-            <path d="M12 5v14M5 12h14"/>
-          </svg>
+              isActive ? 'bg-cute-sky text-white border-cute-sky shadow-xs' : 'bg-white text-slate-700 border-sky-100 hover:border-cute-sky'
+            }">
+            <span>${cat.emoji}</span><span>${escapeHTML(cat.name)}</span>
+          </button>`;
+      }).join('') + `
+        <button type="button" onclick="openCategoryModal()"
+          class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold border border-dashed border-cute-pink bg-cute-pinkSoft text-cute-pinkDeep hover:bg-cute-pinkMid active:scale-95 transition flex items-center gap-1">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg>
           <span>Thêm</span>
-        </button>
-      `;
-
-      container.innerHTML = catButtons + addBtn;
+        </button>`;
     }
 
     function selectCategory(categoryName) {
@@ -839,12 +770,11 @@
     }
 
     function openCategoryModal() {
-      const modal = document.getElementById('category-modal');
       document.getElementById('new-cat-name').value = '';
       renderEmojiPicker();
       renderColorPicker();
       renderCustomCategoriesManageList();
-
+      const modal = document.getElementById('category-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
       setTimeout(() => document.getElementById('new-cat-name').focus(), 100);
@@ -857,70 +787,36 @@
     }
 
     function renderEmojiPicker() {
-      const container = document.getElementById('emoji-picker');
       const currentEmoji = document.getElementById('selected-cat-emoji').value;
-      container.innerHTML = EMOJI_OPTIONS.map(emoji => {
-        const active = emoji === currentEmoji;
-        return `
-          <button
-            type="button"
-            onclick="selectCatEmoji('${emoji}')"
-            class="h-9 rounded-xl text-base flex items-center justify-center transition ${
-              active ? 'bg-cute-skySoft ring-2 ring-cute-sky scale-105' : 'bg-white hover:bg-slate-100'
-            }"
-          >
-            ${emoji}
-          </button>
-        `;
-      }).join('');
+      document.getElementById('emoji-picker').innerHTML = EMOJI_OPTIONS.map(emoji => `
+        <button type="button" onclick="selectCatEmoji('${emoji}')"
+          class="h-9 rounded-xl text-base flex items-center justify-center transition ${emoji === currentEmoji ? 'bg-cute-skySoft ring-2 ring-cute-sky scale-105' : 'bg-white hover:bg-slate-100'}">${emoji}</button>
+      `).join('');
     }
-
-    function selectCatEmoji(emoji) {
-      document.getElementById('selected-cat-emoji').value = emoji;
-      renderEmojiPicker();
-    }
+    function selectCatEmoji(emoji) { document.getElementById('selected-cat-emoji').value = emoji; renderEmojiPicker(); }
 
     function renderColorPicker() {
-      const container = document.getElementById('color-picker');
       const currentColor = document.getElementById('selected-cat-color').value;
-      container.innerHTML = PALETTE_COLORS.map(color => {
+      document.getElementById('color-picker').innerHTML = PALETTE_COLORS.map(color => {
         const active = color.toLowerCase() === currentColor.toLowerCase();
-        return `
-          <button
-            type="button"
-            onclick="selectCatColor('${color}')"
-            style="background-color: ${color};"
-            class="w-7 h-7 rounded-full transition flex items-center justify-center ${
-              active ? 'ring-2 ring-offset-2 ring-slate-700 scale-110' : 'opacity-85 hover:opacity-100'
-            }"
-          >
-            ${active ? '<svg class="w-3.5 h-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>' : ''}
-          </button>
-        `;
+        return `<button type="button" onclick="selectCatColor('${color}')" style="background-color: ${color};"
+          class="w-7 h-7 rounded-full transition flex items-center justify-center ${active ? 'ring-2 ring-offset-2 ring-slate-700 scale-110' : 'opacity-85 hover:opacity-100'}">
+          ${active ? '<svg class="w-3.5 h-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>' : ''}
+        </button>`;
       }).join('');
     }
-
-    function selectCatColor(color) {
-      document.getElementById('selected-cat-color').value = color;
-      renderColorPicker();
-    }
+    function selectCatColor(color) { document.getElementById('selected-cat-color').value = color; renderColorPicker(); }
 
     function renderCustomCategoriesManageList() {
       const wrap = document.getElementById('custom-cat-manage-wrap');
       const list = document.getElementById('custom-cat-manage-list');
-
-      if (state.customCategories.length === 0) {
-        wrap.classList.add('hidden');
-        return;
-      }
-
+      if (state.customCategories.length === 0) { wrap.classList.add('hidden'); return; }
       wrap.classList.remove('hidden');
       list.innerHTML = state.customCategories.map(cat => `
         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold bg-cute-bg border border-pink-100 text-slate-700">
           <span>${cat.emoji} ${escapeHTML(cat.name)}</span>
-          <button type="button" onclick="deleteCustomCategory('${cat.id}')" class="text-slate-400 hover:text-cute-pinkDeep font-bold ml-0.5" title="Xóa danh mục này">×</button>
-        </span>
-      `).join('');
+          <button type="button" onclick="deleteCustomCategory('${cat.id}')" class="text-slate-400 hover:text-cute-pinkDeep font-bold ml-0.5">×</button>
+        </span>`).join('');
     }
 
     document.getElementById('new-category-form').addEventListener('submit', (e) => {
@@ -928,29 +824,13 @@
       const rawName = document.getElementById('new-cat-name').value.trim();
       const emoji = document.getElementById('selected-cat-emoji').value;
       const color = document.getElementById('selected-cat-color').value;
-
-      if (!rawName) {
-        showToast('Vui lòng nhập tên danh mục', 'error');
-        return;
+      if (!rawName) return showToast('Vui lòng nhập tên danh mục', 'error');
+      if (getAllCategories().some(c => c.name.toLowerCase() === rawName.toLowerCase())) {
+        return showToast('Danh mục này đã tồn tại rồi!', 'error');
       }
-
-      const exists = getAllCategories().some(c => c.name.toLowerCase() === rawName.toLowerCase());
-      if (exists) {
-        showToast('Danh mục này đã tồn tại rồi!', 'error');
-        return;
-      }
-
-      const newCat = {
-        id: 'custom_' + Date.now(),
-        name: rawName,
-        emoji: emoji,
-        color: color,
-        isCustom: true
-      };
-
+      const newCat = { id: 'custom_' + Date.now(), name: rawName, emoji, color, isCustom: true };
       state.customCategories.push(newCat);
       saveState();
-
       selectCategory(newCat.name);
       closeCategoryModal();
       renderAll();
@@ -960,7 +840,6 @@
     function deleteCustomCategory(catId) {
       const target = state.customCategories.find(c => c.id === catId);
       if (!target) return;
-
       state.customCategories = state.customCategories.filter(c => c.id !== catId);
       saveState();
       renderCategoryPills();
@@ -972,9 +851,7 @@
     function enableBudgetEdit() {
       const displayEl = document.getElementById('summary-budget-display');
       const inputEl = document.getElementById('summary-budget-input');
-
       if (!inputEl.classList.contains('hidden')) return;
-
       displayEl.classList.add('hidden');
       inputEl.classList.remove('hidden');
       inputEl.value = state.budget > 0 ? state.budget.toLocaleString('en-US') : '';
@@ -985,12 +862,9 @@
     function commitBudgetEdit() {
       const displayEl = document.getElementById('summary-budget-display');
       const inputEl = document.getElementById('summary-budget-input');
-
       if (inputEl.classList.contains('hidden')) return;
-
       state.budget = parseNumberInput(inputEl.value);
       saveState();
-
       inputEl.classList.add('hidden');
       displayEl.classList.remove('hidden');
       renderAll();
@@ -1006,25 +880,25 @@
     });
     budgetInputEl.addEventListener('blur', commitBudgetEdit);
     budgetInputEl.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        commitBudgetEdit();
-      } else if (e.key === 'Escape') {
+      if (e.key === 'Enter') { e.preventDefault(); commitBudgetEdit(); }
+      else if (e.key === 'Escape') {
         document.getElementById('summary-budget-input').classList.add('hidden');
         document.getElementById('summary-budget-display').classList.remove('hidden');
         renderSummary();
       }
     });
 
-    ['place-min', 'place-max', 'member-amount', 'withdraw-amount'].forEach(id => {
-      document.getElementById(id).addEventListener('input', (e) => {
-        e.target.value = formatNumberInput(e.target.value);
-      });
+    ['place-min', 'place-max', 'member-amount'].forEach(id => {
+      document.getElementById(id).addEventListener('input', (e) => { e.target.value = formatNumberInput(e.target.value); });
+    });
+
+    document.getElementById('withdraw-amount').addEventListener('input', (e) => {
+      e.target.value = formatNumberInput(e.target.value);
+      updateCustomSplitSummary();
     });
 
     document.getElementById('expense-form').addEventListener('submit', (e) => {
       e.preventDefault();
-
       const editingId = document.getElementById('editing-id').value;
       const name = document.getElementById('place-name').value.trim();
       const minAmount = parseNumberInput(document.getElementById('place-min').value);
@@ -1032,34 +906,15 @@
       const maxAmount = rawMax > 0 ? Math.max(minAmount, rawMax) : minAmount;
       const category = document.getElementById('selected-category').value;
 
-      if (!name) {
-        showToast('Vui lòng nhập tên quán hoặc địa điểm', 'error');
-        return;
-      }
-      if (minAmount <= 0) {
-        showToast('Vui lòng nhập giá Min lớn hơn 0', 'error');
-        return;
-      }
+      if (!name) return showToast('Vui lòng nhập tên quán hoặc địa điểm', 'error');
+      if (minAmount <= 0) return showToast('Vui lòng nhập giá Min lớn hơn 0', 'error');
 
       if (editingId) {
-        state.expenses = state.expenses.map(item =>
-          item.id === editingId ? { ...item, name, minAmount, maxAmount, category } : item
-        );
-        saveState();
-        cancelEdit();
-        renderAll();
-        showToast('Đã cập nhật khoản chi phí');
+        state.expenses = state.expenses.map(item => item.id === editingId ? { ...item, name, minAmount, maxAmount, category } : item);
+        saveState(); cancelEdit(); renderAll(); showToast('Đã cập nhật khoản chi phí');
       } else {
-        const newItem = {
-          id: String(Date.now()),
-          name,
-          minAmount,
-          maxAmount,
-          category
-        };
-        state.expenses.push(newItem);
+        state.expenses.push({ id: String(Date.now()), name, minAmount, maxAmount, category });
         saveState();
-
         document.getElementById('place-name').value = '';
         document.getElementById('place-min').value = '';
         document.getElementById('place-max').value = '';
@@ -1072,13 +927,11 @@
     function startEdit(id) {
       const item = state.expenses.find(x => x.id === id);
       if (!item) return;
-
       document.getElementById('editing-id').value = item.id;
       document.getElementById('place-name').value = item.name;
       document.getElementById('place-min').value = getItemMin(item).toLocaleString('en-US');
       document.getElementById('place-max').value = getItemMax(item).toLocaleString('en-US');
       selectCategory(item.category);
-
       document.getElementById('submit-btn-text').textContent = 'Lưu thay đổi';
       document.getElementById('cancel-edit-btn').classList.remove('hidden');
       document.getElementById('place-name').focus();
@@ -1096,26 +949,86 @@
     function deleteExpense(id) {
       const item = state.expenses.find(x => x.id === id);
       if (!item) return;
-
-      openConfirmModal(
-        'Xóa khoản chi phí?',
-        `Bạn có chắc muốn xóa "${item.name}" (${formatItemRange(item)}) không?`,
-        () => {
-          state.expenses = state.expenses.filter(x => x.id !== id);
-          if (document.getElementById('editing-id').value === id) {
-            cancelEdit();
-          }
-          saveState();
-          renderAll();
-          showToast('Đã xóa khoản chi phí');
-        }
-      );
+      openConfirmModal('Xóa khoản chi phí?', `Bạn có chắc muốn xóa "${item.name}" (${formatItemRange(item)}) không?`, () => {
+        state.expenses = state.expenses.filter(x => x.id !== id);
+        if (document.getElementById('editing-id').value === id) cancelEdit();
+        saveState(); renderAll(); showToast('Đã xóa khoản chi phí');
+      });
     }
 
-    // ================= LOGIC QUỸ CHUNG NHÓM & CHIA TIỀN CẦN TRẢ THÊM =================
+    // ================= LOGIC QUỸ CHUNG & CHIA RIÊNG TỪNG NGƯỜI =================
+    function setSplitMode(mode) {
+      document.getElementById('withdraw-split-mode').value = mode;
+      const equalBtn = document.getElementById('split-mode-equal-btn');
+      const customBtn = document.getElementById('split-mode-custom-btn');
+      const container = document.getElementById('custom-split-container');
+
+      if (mode === 'custom') {
+        customBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-cute-pink text-white transition';
+        equalBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-pink-50 text-cute-pinkDeep hover:bg-pink-100 transition';
+        container.classList.remove('hidden');
+        renderCustomSplitInputs();
+      } else {
+        equalBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-cute-pink text-white transition';
+        customBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-pink-50 text-cute-pinkDeep hover:bg-pink-100 transition';
+        container.classList.add('hidden');
+      }
+    }
+
+    function renderCustomSplitInputs() {
+      const container = document.getElementById('custom-split-inputs');
+      // Lưu lại giá trị đang nhập để không bị mất khi thêm/bớt thành viên
+      const prevValues = {};
+      container.querySelectorAll('input[data-member]').forEach(inp => {
+        prevValues[inp.dataset.member] = inp.value;
+      });
+
+      container.innerHTML = state.rosterMembers.map(name => `
+        <div class="flex items-center gap-1.5 bg-cute-bg rounded-xl px-2.5 py-1.5 border border-pink-100">
+          <span class="text-xs font-bold text-slate-700 truncate flex-1">${escapeHTML(name)}</span>
+          <input
+            type="text"
+            inputmode="numeric"
+            data-member="${escapeAttr(name)}"
+            value="${prevValues[name] || ''}"
+            placeholder="0"
+            oninput="this.value = formatNumberInput(this.value); updateCustomSplitSummary();"
+            class="w-20 rounded-lg border border-pink-200/80 bg-white px-2 py-1 text-xs font-bold text-right text-slate-800 focus:outline-none focus:border-cute-pink tabular-nums"
+          />
+        </div>
+      `).join('');
+
+      updateCustomSplitSummary();
+    }
+
+    function updateCustomSplitSummary() {
+      const inputs = document.querySelectorAll('#custom-split-inputs input[data-member]');
+      let sum = 0;
+      inputs.forEach(inp => { sum += parseNumberInput(inp.value); });
+      const totalWithdraw = parseNumberInput(document.getElementById('withdraw-amount').value);
+
+      const badge = document.getElementById('custom-split-sum-badge');
+      const warn = document.getElementById('custom-split-warning');
+      badge.textContent = `Đã nhập: ${formatVND(sum)}`;
+
+      if (totalWithdraw > 0 && sum !== totalWithdraw) {
+        const diff = totalWithdraw - sum;
+        warn.classList.remove('hidden');
+        if (diff > 0) {
+          warn.textContent = `Còn thiếu ${formatVND(diff)} so với số tiền rút quỹ.`;
+          badge.className = 'font-extrabold text-amber-600 tabular-nums';
+        } else {
+          warn.textContent = `Vượt quá ${formatVND(Math.abs(diff))} so với số tiền rút quỹ.`;
+          badge.className = 'font-extrabold text-rose-500 tabular-nums';
+        }
+      } else {
+        warn.classList.add('hidden');
+        badge.className = 'font-extrabold text-cute-skyDeep tabular-nums';
+      }
+    }
+
     function ensureMemberInRoster(name) {
-      const exists = state.rosterMembers.some(r => r.toLowerCase() === name.toLowerCase());
-      if (!exists) {
+      if (!state.rosterMembers.some(r => r.toLowerCase() === name.toLowerCase())) {
         state.rosterMembers.push(name);
       }
     }
@@ -1124,115 +1037,100 @@
       e.preventDefault();
       const input = document.getElementById('roster-member-name');
       const name = input.value.trim();
-      if (!name) {
-        showToast('Vui lòng nhập tên thành viên', 'error');
-        return;
-      }
+      if (!name) return showToast('Vui lòng nhập tên thành viên', 'error');
       if (state.rosterMembers.some(r => r.toLowerCase() === name.toLowerCase())) {
-        showToast('Thành viên này đã có trong danh sách', 'error');
-        return;
+        return showToast('Thành viên này đã có trong danh sách', 'error');
       }
       state.rosterMembers.push(name);
       input.value = '';
       saveState();
       renderFundSection();
+      if (document.getElementById('withdraw-split-mode').value === 'custom') renderCustomSplitInputs();
       showToast(`Đã thêm "${name}" vào danh sách chia`);
     });
 
     function removeRosterMember(name) {
-      if (state.rosterMembers.length <= 1) {
-        showToast('Cần ít nhất 1 thành viên để chia tiền', 'error');
-        return;
-      }
+      if (state.rosterMembers.length <= 1) return showToast('Cần ít nhất 1 thành viên để chia tiền', 'error');
       state.rosterMembers = state.rosterMembers.filter(r => r.toLowerCase() !== name.toLowerCase());
       saveState();
       renderFundSection();
+      if (document.getElementById('withdraw-split-mode').value === 'custom') renderCustomSplitInputs();
       showToast(`Đã bỏ "${name}" khỏi danh sách chia`);
     }
 
     document.getElementById('fund-in-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      const nameInput = document.getElementById('member-name');
-      const amountInput = document.getElementById('member-amount');
-
-      const name = nameInput.value.trim();
-      const amount = parseNumberInput(amountInput.value);
-
-      if (!name) {
-        showToast('Vui lòng nhập tên thành viên', 'error');
-        return;
-      }
-      if (amount <= 0) {
-        showToast('Số tiền góp phải lớn hơn 0', 'error');
-        return;
-      }
+      const name = document.getElementById('member-name').value.trim();
+      const amount = parseNumberInput(document.getElementById('member-amount').value);
+      if (!name) return showToast('Vui lòng nhập tên thành viên', 'error');
+      if (amount <= 0) return showToast('Số tiền góp phải lớn hơn 0', 'error');
 
       ensureMemberInRoster(name);
-
       const existing = state.fundMembers.find(m => m.name.toLowerCase() === name.toLowerCase());
       if (existing) {
         existing.amount += amount;
         showToast(`Đã cộng thêm ${formatVND(amount)} cho ${existing.name}`);
       } else {
-        state.fundMembers.push({
-          id: 'm_' + Date.now(),
-          name,
-          amount
-        });
+        state.fundMembers.push({ id: 'm_' + Date.now(), name, amount });
         showToast(`Đã thêm ${name} góp ${formatVND(amount)}`);
       }
-
-      nameInput.value = '';
-      amountInput.value = '';
+      document.getElementById('member-name').value = '';
+      document.getElementById('member-amount').value = '';
       saveState();
       renderFundSection();
+      if (document.getElementById('withdraw-split-mode').value === 'custom') renderCustomSplitInputs();
     });
 
     function deleteFundMember(id) {
       const member = state.fundMembers.find(m => m.id === id);
       if (!member) return;
-
-      openConfirmModal(
-        'Xóa tiền góp của thành viên?',
-        `Xóa khoản góp ${formatVND(member.amount)} của "${member.name}" khỏi quỹ chung?`,
-        () => {
-          state.fundMembers = state.fundMembers.filter(m => m.id !== id);
-          saveState();
-          renderFundSection();
-          showToast(`Đã xóa tiền góp của ${member.name}`);
-        }
-      );
+      openConfirmModal('Xóa tiền góp của thành viên?', `Xóa khoản góp ${formatVND(member.amount)} của "${member.name}" khỏi quỹ chung?`, () => {
+        state.fundMembers = state.fundMembers.filter(m => m.id !== id);
+        saveState(); renderFundSection(); showToast(`Đã xóa tiền góp của ${member.name}`);
+      });
     }
 
     document.getElementById('fund-out-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      const reasonInput = document.getElementById('withdraw-reason');
-      const amountInput = document.getElementById('withdraw-amount');
-      const byInput = document.getElementById('withdraw-by');
+      const reason = document.getElementById('withdraw-reason').value.trim();
+      let amount = parseNumberInput(document.getElementById('withdraw-amount').value);
+      const by = document.getElementById('withdraw-by').value.trim();
+      const splitType = document.getElementById('withdraw-split-mode').value;
+      const customShares = {};
 
-      const reason = reasonInput.value.trim();
-      const amount = parseNumberInput(amountInput.value);
-      const by = byInput.value.trim();
+      if (!reason) return showToast('Vui lòng nhập nội dung rút quỹ', 'error');
 
-      if (!reason) {
-        showToast('Vui lòng nhập nội dung rút quỹ', 'error');
-        return;
-      }
-      if (amount <= 0) {
-        showToast('Số tiền rút phải lớn hơn 0', 'error');
-        return;
+      if (splitType === 'custom') {
+        let sumCustom = 0;
+        document.querySelectorAll('#custom-split-inputs input[data-member]').forEach(inp => {
+          const val = parseNumberInput(inp.value);
+          if (val > 0) {
+            customShares[inp.dataset.member] = val;
+            sumCustom += val;
+          }
+        });
+        if (sumCustom <= 0) return showToast('Vui lòng nhập tiền ít nhất 1 người', 'error');
+        if (amount <= 0) amount = sumCustom; // Tự lấy tổng nếu chưa điền số tiền rút
+        if (sumCustom !== amount) {
+          return showToast(`Tổng tiền riêng (${formatVND(sumCustom)}) chưa khớp tiền rút (${formatVND(amount)})`, 'error');
+        }
+      } else {
+        if (amount <= 0) return showToast('Số tiền rút phải lớn hơn 0', 'error');
       }
 
       state.fundWithdrawals.unshift({
         id: 'w_' + Date.now(),
         reason,
         amount,
-        by
+        by,
+        splitType,
+        customShares
       });
 
-      reasonInput.value = '';
-      amountInput.value = '';
-      byInput.value = '';
+      document.getElementById('withdraw-reason').value = '';
+      document.getElementById('withdraw-amount').value = '';
+      document.getElementById('withdraw-by').value = '';
+      setSplitMode('equal');
       saveState();
       renderFundSection();
       showToast(`Đã rút ${formatVND(amount)} từ quỹ chung`);
@@ -1241,17 +1139,10 @@
     function deleteFundWithdrawal(id) {
       const w = state.fundWithdrawals.find(x => x.id === id);
       if (!w) return;
-
-      openConfirmModal(
-        'Xóa khoản rút quỹ?',
-        `Xóa khoản rút ${formatVND(w.amount)} của mục "${w.reason}"?`,
-        () => {
-          state.fundWithdrawals = state.fundWithdrawals.filter(x => x.id !== id);
-          saveState();
-          renderFundSection();
-          showToast('Đã xóa khoản rút quỹ');
-        }
-      );
+      openConfirmModal('Xóa khoản rút quỹ?', `Xóa khoản rút ${formatVND(w.amount)} của mục "${w.reason}"?`, () => {
+        state.fundWithdrawals = state.fundWithdrawals.filter(x => x.id !== id);
+        saveState(); renderFundSection(); showToast('Đã xóa khoản rút quỹ');
+      });
     }
 
     function renderFundSection() {
@@ -1259,7 +1150,6 @@
       const totalOut = state.fundWithdrawals.reduce((sum, w) => sum + (Number(w.amount) || 0), 0);
       const balance = totalIn - totalOut;
 
-      // Đảm bảo mọi người đã góp tiền cũng có mặt trong danh sách chia
       state.fundMembers.forEach(m => {
         if (!state.rosterMembers.some(r => r.toLowerCase() === m.name.toLowerCase())) {
           state.rosterMembers.push(m.name);
@@ -1267,19 +1157,36 @@
       });
 
       const memberCount = Math.max(1, state.rosterMembers.length);
-      const sharePerPerson = totalOut / memberCount;
+
+      // Tách khoản chia đều & khoản nhập riêng từng người
+      let totalEqualOut = 0;
+      const customOwedByMember = {};
+      state.rosterMembers.forEach(name => { customOwedByMember[name.toLowerCase()] = 0; });
+
+      state.fundWithdrawals.forEach(w => {
+        const amt = Number(w.amount) || 0;
+        if (w.splitType === 'custom' && w.customShares && Object.keys(w.customShares).length > 0) {
+          Object.entries(w.customShares).forEach(([name, share]) => {
+            const key = name.toLowerCase();
+            customOwedByMember[key] = (customOwedByMember[key] || 0) + (Number(share) || 0);
+          });
+        } else {
+          totalEqualOut += amt;
+        }
+      });
+
+      const equalSharePerPerson = totalEqualOut / memberCount;
 
       document.getElementById('fund-member-badge').textContent = `${state.rosterMembers.length} người`;
       document.getElementById('fund-out-count').textContent = `${state.fundWithdrawals.length} khoản`;
       document.getElementById('fund-total-in').textContent = formatVND(totalIn);
       document.getElementById('fund-total-out').textContent = `-${formatVND(totalOut)}`;
       document.getElementById('share-member-count').textContent = String(state.rosterMembers.length);
-      document.getElementById('share-per-person-badge').textContent = `${formatVND(sharePerPerson)} / người`;
+      document.getElementById('share-per-person-badge').textContent = `Phần đều: ${formatVND(equalSharePerPerson)} / người`;
 
       const balanceEl = document.getElementById('fund-balance');
       const balanceCard = document.getElementById('fund-balance-card');
       balanceEl.textContent = formatSignedVND(balance);
-
       if (balance < 0) {
         balanceCard.className = 'rounded-2xl bg-rose-100 border border-rose-300 p-2.5 sm:p-3';
         balanceEl.className = 'text-sm sm:text-base font-extrabold text-rose-600 tabular-nums mt-0.5 block';
@@ -1288,158 +1195,117 @@
         balanceEl.className = 'text-sm sm:text-base font-extrabold text-cute-lavenderDeep tabular-nums mt-0.5 block';
       }
 
-      // Danh sách thành viên góp quỹ
+      // Render thành viên góp quỹ
       const membersListEl = document.getElementById('fund-members-list');
-      if (state.fundMembers.length === 0) {
-        membersListEl.innerHTML = `<p class="text-sm text-slate-400 py-3 text-center">Chưa có ai góp quỹ chung.</p>`;
-      } else {
-        membersListEl.innerHTML = state.fundMembers.map(m => `
+      membersListEl.innerHTML = state.fundMembers.length === 0
+        ? `<p class="text-sm text-slate-400 py-3 text-center">Chưa có ai góp quỹ chung.</p>`
+        : state.fundMembers.map(m => `
           <div class="py-2.5 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5 min-w-0">
-              <span class="w-8 h-8 rounded-full bg-cute-skySoft text-cute-skyDeep font-extrabold text-sm flex items-center justify-center shrink-0">
-                ${escapeHTML(m.name.charAt(0).toUpperCase())}
-              </span>
+              <span class="w-8 h-8 rounded-full bg-cute-skySoft text-cute-skyDeep font-extrabold text-sm flex items-center justify-center shrink-0">${escapeHTML(m.name.charAt(0).toUpperCase())}</span>
               <span class="text-sm sm:text-[15px] font-bold text-slate-800 truncate">${escapeHTML(m.name)}</span>
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <span class="text-sm sm:text-[15px] font-extrabold text-cute-skyDeep tabular-nums">+${formatVND(m.amount)}</span>
-              <button
-                type="button"
-                onclick="deleteFundMember('${m.id}')"
-                title="Xóa tiền góp"
-                class="p-1.5 rounded-lg text-slate-400 hover:text-cute-pinkDeep hover:bg-cute-pinkSoft transition"
-              >
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                  <path d="M18 6 6 18M6 6l12 12"/>
-                </svg>
+              <button type="button" onclick="deleteFundMember('${m.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-cute-pinkDeep hover:bg-cute-pinkSoft transition">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg>
               </button>
             </div>
-          </div>
-        `).join('');
-      }
+          </div>`).join('');
 
-      // Danh sách rút quỹ tiêu chung
+      // Render danh sách rút quỹ
       const withdrawalsListEl = document.getElementById('fund-withdrawals-list');
-      if (state.fundWithdrawals.length === 0) {
-        withdrawalsListEl.innerHTML = `<p class="text-sm text-slate-400 py-3 text-center">Chưa có khoản rút tiêu chung nào.</p>`;
-      } else {
-        withdrawalsListEl.innerHTML = state.fundWithdrawals.map(w => `
-          <div class="py-2.5 flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <p class="text-sm sm:text-[15px] font-bold text-slate-800 truncate">${escapeHTML(w.reason)}</p>
-              ${w.by ? `<span class="inline-block text-xs font-medium text-slate-400">Người rút: ${escapeHTML(w.by)}</span>` : ''}
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <span class="text-sm sm:text-[15px] font-extrabold text-cute-pinkDeep tabular-nums">-${formatVND(w.amount)}</span>
-              <button
-                type="button"
-                onclick="deleteFundWithdrawal('${w.id}')"
-                title="Xóa khoản rút"
-                class="p-1.5 rounded-lg text-slate-400 hover:text-cute-pinkDeep hover:bg-cute-pinkSoft transition"
-              >
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                  <path d="M18 6 6 18M6 6l12 12"/>
-                </svg>
-              </button>
-            </div>
-          </div>
-        `).join('');
-      }
+      withdrawalsListEl.innerHTML = state.fundWithdrawals.length === 0
+        ? `<p class="text-sm text-slate-400 py-3 text-center">Chưa có khoản rút tiêu chung nào.</p>`
+        : state.fundWithdrawals.map(w => {
+          const isCustom = w.splitType === 'custom' && w.customShares && Object.keys(w.customShares).length > 0;
+          const badge = isCustom
+            ? `<span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-700 ml-1">Chia riêng</span>`
+            : `<span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold bg-cute-skySoft text-cute-skyDeep ml-1">Chia đều</span>`;
+          const customDetail = isCustom
+            ? `<p class="text-[11px] text-slate-500 mt-0.5 leading-snug">${Object.entries(w.customShares).map(([n, s]) => `${escapeHTML(n)}: <b>${formatVND(s)}</b>`).join(' · ')}</p>`
+            : '';
 
-      // Danh sách số tiền mỗi người cần trả thêm
+          return `
+            <div class="py-2.5 flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center flex-wrap">
+                  <span class="text-sm sm:text-[15px] font-bold text-slate-800 truncate">${escapeHTML(w.reason)}</span>
+                  ${badge}
+                </div>
+                ${w.by ? `<span class="block text-xs font-medium text-slate-400">Người rút: ${escapeHTML(w.by)}</span>` : ''}
+                ${customDetail}
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-sm sm:text-[15px] font-extrabold text-cute-pinkDeep tabular-nums">-${formatVND(w.amount)}</span>
+                <button type="button" onclick="deleteFundWithdrawal('${w.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-cute-pinkDeep hover:bg-cute-pinkSoft transition">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+              </div>
+            </div>`;
+        }).join('');
+
+      // Render bảng đối chiếu số tiền mỗi người cần trả thêm
       const settlementEl = document.getElementById('member-settlement-list');
-      if (state.rosterMembers.length === 0) {
-        settlementEl.innerHTML = `<p class="text-sm text-slate-400 py-3 text-center">Chưa có thành viên nào.</p>`;
-      } else {
-        settlementEl.innerHTML = state.rosterMembers.map(personName => {
+      settlementEl.innerHTML = state.rosterMembers.length === 0
+        ? `<p class="text-sm text-slate-400 py-3 text-center">Chưa có thành viên nào.</p>`
+        : state.rosterMembers.map(personName => {
           const found = state.fundMembers.find(m => m.name.toLowerCase() === personName.toLowerCase());
           const contributed = found ? Number(found.amount) || 0 : 0;
-          const diff = sharePerPerson - contributed; // > 0: cần trả thêm; < 0: đã góp dư
+          const customOwed = customOwedByMember[personName.toLowerCase()] || 0;
+          const totalOwed = equalSharePerPerson + customOwed;
+          const diff = totalOwed - contributed;
 
           let statusBadge = '';
-          if (Math.round(diff) > 0) {
-            statusBadge = `<span class="text-sm sm:text-[15px] font-extrabold text-cute-pinkDeep tabular-nums">Cần trả thêm ${formatVND(diff)}</span>`;
-          } else if (Math.round(diff) < 0) {
-            statusBadge = `<span class="text-sm sm:text-[15px] font-extrabold text-cute-skyDeep tabular-nums">Dư +${formatVND(Math.abs(diff))}</span>`;
-          } else {
-            statusBadge = `<span class="text-sm sm:text-[15px] font-bold text-emerald-600 tabular-nums">Đã đủ 0đ</span>`;
-          }
+          if (Math.round(diff) > 0) statusBadge = `<span class="text-sm sm:text-[15px] font-extrabold text-cute-pinkDeep tabular-nums">Cần trả thêm ${formatVND(diff)}</span>`;
+          else if (Math.round(diff) < 0) statusBadge = `<span class="text-sm sm:text-[15px] font-extrabold text-cute-skyDeep tabular-nums">Dư +${formatVND(Math.abs(diff))}</span>`;
+          else statusBadge = `<span class="text-sm sm:text-[15px] font-bold text-emerald-600 tabular-nums">Đã đủ 0đ</span>`;
+
+          const detailText = customOwed > 0
+            ? `Đều: ${formatVND(equalSharePerPerson)} + Riêng: ${formatVND(customOwed)} = ${formatVND(totalOwed)}`
+            : `Phần chịu: ${formatVND(totalOwed)}`;
 
           return `
             <div class="py-2.5 flex items-center justify-between gap-2">
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
                   <span class="text-sm sm:text-[15px] font-extrabold text-slate-800 truncate">${escapeHTML(personName)}</span>
-                  <button
-                    type="button"
-                    onclick="removeRosterMember('${escapeAttr(personName)}')"
-                    title="Xóa khỏi danh sách chia"
-                    class="text-xs text-slate-300 hover:text-cute-pinkDeep px-1 transition"
-                  >✕</button>
+                  <button type="button" onclick="removeRosterMember('${escapeAttr(personName)}')" class="text-xs text-slate-300 hover:text-cute-pinkDeep px-1 transition">✕</button>
                 </div>
-                <span class="block text-xs text-slate-400 tabular-nums">
-                  Đã góp: ${formatVND(contributed)} / Phần chia: ${formatVND(sharePerPerson)}
-                </span>
+                <span class="block text-xs text-slate-400 tabular-nums">Đã góp: ${formatVND(contributed)} · ${detailText}</span>
               </div>
-              <div class="shrink-0 text-right">
-                ${statusBadge}
-              </div>
-            </div>
-          `;
+              <div class="shrink-0 text-right">${statusBadge}</div>
+            </div>`;
         }).join('');
-      }
     }
-    // ================= KẾT THÚC QUỸ CHUNG =================
 
     function askClearSample() {
-      openConfirmModal(
-        'Xóa tất cả dữ liệu?',
-        'Danh sách chi phí dự kiến và dữ liệu quỹ chung sẽ được xóa trắng để bạn tự nhập từ đầu.',
-        () => {
-          state.expenses = [];
-          state.fundMembers = [];
-          state.fundWithdrawals = [];
-          cancelEdit();
-          saveState();
-          renderAll();
-          showToast('Đã xóa tất cả dữ liệu');
-        }
-      );
+      openConfirmModal('Xóa tất cả dữ liệu?', 'Danh sách chi phí dự kiến và dữ liệu quỹ chung sẽ được xóa trắng để bạn tự nhập từ đầu.', () => {
+        state.expenses = []; state.fundMembers = []; state.fundWithdrawals = [];
+        cancelEdit(); saveState(); renderAll(); showToast('Đã xóa tất cả dữ liệu');
+      });
     }
 
     function askResetSample() {
-      openConfirmModal(
-        'Khôi phục dữ liệu mẫu?',
-        'Khôi phục ngân sách, 16 khoản chi phí Đà Lạt và quỹ chung mẫu 8 người.',
-        () => {
-          state.budget = SAMPLE_DATA.budget;
-          state.expenses = JSON.parse(JSON.stringify(SAMPLE_DATA.expenses));
-          state.rosterMembers = [...SAMPLE_DATA.rosterMembers];
-          state.fundMembers = normalizeSampleMembers(SAMPLE_DATA.fundMembers);
-          state.fundWithdrawals = JSON.parse(JSON.stringify(SAMPLE_DATA.fundWithdrawals));
-          cancelEdit();
-          saveState();
-          renderAll();
-          showToast('Đã khôi phục dữ liệu mẫu');
-        }
-      );
-    }
-
-    function formatSignedVND(num) {
-      return (num >= 0 ? '+' : '-') + formatVND(Math.abs(num));
+      openConfirmModal('Khôi phục dữ liệu mẫu?', 'Khôi phục ngân sách, 17 khoản chi phí Đà Lạt và quỹ chung mẫu 8 người.', () => {
+        state.budget = SAMPLE_DATA.budget;
+        state.expenses = JSON.parse(JSON.stringify(SAMPLE_DATA.expenses));
+        state.rosterMembers = [...SAMPLE_DATA.rosterMembers];
+        state.fundMembers = normalizeSampleMembers(SAMPLE_DATA.fundMembers);
+        state.fundWithdrawals = JSON.parse(JSON.stringify(SAMPLE_DATA.fundWithdrawals));
+        cancelEdit(); saveState(); renderAll(); showToast('Đã khôi phục dữ liệu mẫu');
+      });
     }
 
     function renderSummary() {
       const { totalMin, totalMax } = calculateMinMaxTotals();
       const remAtMax = state.budget - totalMax;
       const remAtMin = state.budget - totalMin;
-
       document.getElementById('summary-expense').textContent = `-${formatVND(totalMin)} ~ -${formatVND(totalMax)}`;
       document.getElementById('summary-budget-display').textContent = `+${formatVND(state.budget)}`;
       document.getElementById('total-min-expense').textContent = formatVND(totalMin);
       document.getElementById('total-max-expense').textContent = formatVND(totalMax);
       document.getElementById('item-count-badge').textContent = `${state.expenses.length} mục`;
-
       const remainingEl = document.getElementById('summary-remaining');
       remainingEl.textContent = `${formatSignedVND(remAtMax)} ~ ${formatSignedVND(remAtMin)}`;
       remainingEl.className = remAtMax < 0
@@ -1449,197 +1315,40 @@
 
     function renderExpenseList() {
       const listEl = document.getElementById('expense-list');
-
       if (state.expenses.length === 0) {
-        listEl.innerHTML = `
-          <div class="py-10 text-center">
-            <p class="text-sm sm:text-base font-semibold text-slate-500">Chưa có khoản chi phí dự kiến nào</p>
-            <p class="text-xs sm:text-sm text-slate-400 mt-1">Nhập tên quán, giá Min - Max và chọn danh mục ở trên để bắt đầu.</p>
-          </div>
-        `;
+        listEl.innerHTML = `<div class="py-10 text-center"><p class="text-sm sm:text-base font-semibold text-slate-500">Chưa có khoản chi phí dự kiến nào</p><p class="text-xs sm:text-sm text-slate-400 mt-1">Nhập tên quán, giá Min - Max và chọn danh mục ở trên để bắt đầu.</p></div>`;
         return;
       }
-
       listEl.innerHTML = state.expenses.map(item => {
         const cat = getCategoryInfo(item.category);
         return `
           <div class="py-3 flex items-center justify-between gap-2.5">
             <div class="flex items-center gap-3 min-w-0">
-              <div
-                style="background-color: ${cat.color}18; color: ${cat.color}; border-color: ${cat.color}35;"
-                class="w-10 h-10 rounded-2xl border flex items-center justify-center text-lg shrink-0"
-              >
-                ${cat.emoji}
-              </div>
+              <div style="background-color: ${cat.color}18; color: ${cat.color}; border-color: ${cat.color}35;" class="w-10 h-10 rounded-2xl border flex items-center justify-center text-lg shrink-0">${cat.emoji}</div>
               <div class="min-w-0">
                 <p class="text-sm sm:text-[15px] font-bold text-slate-800 truncate">${escapeHTML(item.name)}</p>
-                <span
-                  style="background-color: ${cat.color}15; color: ${cat.color};"
-                  class="inline-block mt-0.5 text-xs font-bold px-2.5 py-0.5 rounded-full"
-                >
-                  ${escapeHTML(item.category)}
-                </span>
+                <span style="background-color: ${cat.color}15; color: ${cat.color};" class="inline-block mt-0.5 text-xs font-bold px-2.5 py-0.5 rounded-full">${escapeHTML(item.category)}</span>
               </div>
             </div>
-
             <div class="flex items-center gap-1.5 shrink-0">
               <span class="text-sm sm:text-[15px] font-extrabold text-slate-800 tabular-nums text-right">${formatItemRange(item)}</span>
               <div class="flex items-center gap-0.5">
-                <button
-                  type="button"
-                  onclick="startEdit('${item.id}')"
-                  title="Sửa"
-                  class="p-1.5 rounded-xl text-slate-400 hover:text-cute-skyDeep hover:bg-cute-skySoft transition"
-                >
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
-                  </svg>
+                <button type="button" onclick="startEdit('${item.id}')" class="p-1.5 rounded-xl text-slate-400 hover:text-cute-skyDeep hover:bg-cute-skySoft transition">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
                 </button>
-                <button
-                  type="button"
-                  onclick="deleteExpense('${item.id}')"
-                  title="Xóa"
-                  class="p-1.5 rounded-xl text-slate-400 hover:text-cute-pinkDeep hover:bg-cute-pinkSoft transition"
-                >
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>
-                  </svg>
+                <button type="button" onclick="deleteExpense('${item.id}')" class="p-1.5 rounded-xl text-slate-400 hover:text-cute-pinkDeep hover:bg-cute-pinkSoft transition">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
                 </button>
               </div>
             </div>
-          </div>
-        `;
+          </div>`;
       }).join('');
-    }
-
-    function renderChartAndBreakdown() {
-      const chartWrapper = document.getElementById('chart-wrapper');
-      const emptyMsg = document.getElementById('empty-chart-msg');
-      const breakdownEl = document.getElementById('category-breakdown-list');
-
-      const { totalMax } = calculateMinMaxTotals();
-
-      if (totalMax <= 0) {
-        chartWrapper.classList.add('hidden');
-        emptyMsg.classList.remove('hidden');
-        breakdownEl.innerHTML = '';
-        if (chartInstance) {
-          chartInstance.destroy();
-          chartInstance = null;
-        }
-        return;
-      }
-
-      chartWrapper.classList.remove('hidden');
-      emptyMsg.classList.add('hidden');
-
-      const map = new Map();
-      state.expenses.forEach(item => {
-        const current = map.get(item.category) || { min: 0, max: 0 };
-        current.min += getItemMin(item);
-        current.max += getItemMax(item);
-        map.set(item.category, current);
-      });
-
-      const grouped = Array.from(map.entries())
-        .map(([name, sums]) => {
-          const info = getCategoryInfo(name);
-          return {
-            name,
-            min: sums.min,
-            max: sums.max,
-            emoji: info.emoji
-          };
-        })
-        .sort((a, b) => b.max - a.max);
-
-      breakdownEl.innerHTML = grouped.map(cat => `
-        <div class="px-4 sm:px-5 py-3 flex items-center justify-between gap-2 hover:bg-cute-bg transition">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="text-base shrink-0">${cat.emoji}</span>
-            <span class="text-sm sm:text-[15px] font-bold text-slate-800 truncate">${escapeHTML(cat.name)}</span>
-          </div>
-          <div class="flex items-center gap-3 shrink-0 text-sm sm:text-[15px] tabular-nums">
-            <span class="font-bold text-cute-skyDeep" title="Tổng Min">${formatVND(cat.min)}</span>
-            <span class="text-pink-200">|</span>
-            <span class="font-extrabold text-cute-pinkDeep" title="Tổng Max">${formatVND(cat.max)}</span>
-          </div>
-        </div>
-      `).join('');
-
-      if (typeof Chart !== 'undefined') {
-        const ctx = document.getElementById('expenseChart').getContext('2d');
-        if (chartInstance) {
-          chartInstance.destroy();
-        }
-
-        chartInstance = new Chart(ctx, {
-          type: 'bar',
-          data: {
-            labels: grouped.map(g => `${g.emoji} ${g.name}`),
-            datasets: [
-              {
-                label: 'Min',
-                data: grouped.map(g => g.min),
-                backgroundColor: '#38BDF8',
-                borderRadius: 8,
-                maxBarThickness: 22
-              },
-              {
-                label: 'Max',
-                data: grouped.map(g => g.max),
-                backgroundColor: '#F472B6',
-                borderRadius: 8,
-                maxBarThickness: 22
-              }
-            ]
-          },
-          options: {
-            indexAxis: 'y',
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-              legend: {
-                display: false
-              },
-              datalabels: {
-                display: false
-              },
-              tooltip: {
-                backgroundColor: '#1E293B',
-                padding: 10,
-                cornerRadius: 12,
-                callbacks: {
-                  label: (context) => ` ${context.dataset.label}: ${formatVND(context.parsed.x || 0)}`
-                }
-              }
-            },
-            scales: {
-              x: {
-                grid: { color: '#FCE7F3' },
-                ticks: {
-                  font: { family: '"Be Vietnam Pro", sans-serif', size: 11 },
-                  callback: (val) => val >= 1000000 ? (val / 1000000) + 'tr' : Math.round(val / 1000) + 'k'
-                }
-              },
-              y: {
-                grid: { display: false },
-                ticks: {
-                  font: { family: '"Be Vietnam Pro", sans-serif', size: 12, weight: '600' },
-                  color: '#334155'
-                }
-              }
-            }
-          }
-        });
-      }
     }
 
     function renderAll() {
       renderSummary();
       renderExpenseList();
       renderFundSection();
-      renderChartAndBreakdown();
     }
 
     loadState();
