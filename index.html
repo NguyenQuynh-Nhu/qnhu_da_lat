@@ -171,146 +171,7 @@
       </div>
     </header>
 
-    <!-- 2. TỔNG QUAN NGÂN SÁCH CÁ NHÂN -->
-    <section aria-label="Tổng quan ngân sách" class="bg-white rounded-[26px] p-3.5 sm:p-4 shadow-xs border border-sky-100 space-y-2.5">
-      <div class="grid grid-cols-2 gap-2.5">
-        <div class="rounded-[20px] border border-pink-200/80 bg-cute-pinkSoft px-3.5 py-3 flex flex-col justify-between gap-1 relative overflow-hidden">
-          <div class="absolute -right-3 -bottom-3 w-11 h-11 rounded-full bg-cute-pink/15 pointer-events-none"></div>
-          <span class="text-xs sm:text-sm font-bold text-cute-pinkDeep">Chi tiêu (Min – Max)</span>
-          <span id="summary-expense" class="text-sm sm:text-[15px] font-extrabold text-cute-pinkDeep tabular-nums">-0đ ~ -0đ</span>
-        </div>
-
-        <div id="budget-card" onclick="enableBudgetEdit()" class="rounded-[20px] border border-sky-200/80 bg-cute-skySoft hover:bg-cute-skyMid/70 px-3.5 py-3 flex flex-col justify-between gap-1 cursor-pointer transition group relative overflow-hidden" title="Nhấn để nhập ngân sách dự kiến">
-          <div class="absolute -right-3 -bottom-3 w-11 h-11 rounded-full bg-cute-sky/15 pointer-events-none"></div>
-          <div class="flex items-center gap-1">
-            <span class="text-xs sm:text-sm font-bold text-cute-skyDeep">Ngân sách cá nhân</span>
-            <svg class="w-3.5 h-3.5 text-cute-skyDeep group-hover:scale-110 transition" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
-            </svg>
-          </div>
-          <span id="summary-budget-display" class="text-base sm:text-lg font-extrabold text-cute-skyDeep truncate tabular-nums">+3,000,000đ</span>
-          <input
-            id="summary-budget-input"
-            type="text"
-            inputmode="numeric"
-            placeholder="Nhập ngân sách..."
-            class="hidden w-full text-base sm:text-lg font-extrabold text-cute-skyDeep bg-white rounded-xl px-2 py-0.5 outline-none ring-2 ring-cute-sky tabular-nums"
-          />
-        </div>
-      </div>
-
-      <div class="rounded-[20px] border border-purple-100 bg-gradient-to-r from-cute-skySoft/60 via-white to-cute-pinkSoft/60 px-4 py-3 flex items-center justify-between gap-2">
-        <div>
-          <span class="text-sm sm:text-[15px] font-bold text-slate-700">Còn lại cá nhân</span>
-          <span class="text-xs text-slate-400 font-medium ml-1.5 hidden sm:inline">(Max dư → Min dư)</span>
-        </div>
-        <span id="summary-remaining" class="text-sm sm:text-[17px] font-extrabold text-cute-skyDeep tabular-nums text-right">+0đ ~ +0đ</span>
-      </div>
-    </section>
-
-    <!-- 3. CHI PHÍ DỰ KIẾN CÁ NHÂN -->
-    <section aria-label="Chi phí dự kiến" class="bg-white rounded-[26px] p-4 sm:p-5 shadow-xs border border-pink-100">
-      <div class="flex items-center justify-between mb-4">
-        <div>
-          <span class="inline-block px-2.5 py-0.5 rounded-full bg-cute-skySoft text-cute-skyDeep text-xs font-bold uppercase tracking-wider mb-1">
-            ☁️ Lên kế hoạch
-          </span>
-          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800 tracking-tight">Chi phí dự kiến</h2>
-        </div>
-        <span id="item-count-badge" class="text-xs sm:text-sm font-bold px-3.5 py-1.5 rounded-full bg-cute-pinkSoft text-cute-pinkDeep">0 mục</span>
-      </div>
-
-      <form id="expense-form" class="bg-cute-skySoft/35 rounded-[22px] p-3.5 sm:p-4 border border-sky-100 mb-4 space-y-3.5">
-        <input type="hidden" id="editing-id" value="" />
-
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-          <div class="sm:col-span-6">
-            <label for="place-name" class="block text-xs sm:text-sm font-bold text-slate-600 mb-1">Tên quán / Địa điểm</label>
-            <input
-              id="place-name"
-              type="text"
-              required
-              placeholder="VD: Thuê xe máy 2 ngày..."
-              class="w-full rounded-2xl border border-sky-200/80 bg-white px-3.5 py-2.5 text-sm sm:text-[15px] font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-cute-sky focus:ring-2 focus:ring-cute-sky/25 transition"
-            />
-          </div>
-
-          <div class="sm:col-span-3">
-            <label for="place-min" class="block text-xs sm:text-sm font-bold text-slate-600 mb-1">Giá Min (VNĐ)</label>
-            <input
-              id="place-min"
-              type="text"
-              inputmode="numeric"
-              required
-              placeholder="150,000"
-              class="w-full rounded-2xl border border-sky-200/80 bg-white px-3 py-2.5 text-sm sm:text-[15px] font-bold text-slate-800 placeholder:text-slate-400 placeholder:font-normal focus:outline-none focus:border-cute-sky focus:ring-2 focus:ring-cute-sky/25 transition tabular-nums"
-            />
-          </div>
-
-          <div class="sm:col-span-3">
-            <label for="place-max" class="block text-xs sm:text-sm font-bold text-slate-600 mb-1">Giá Max (VNĐ)</label>
-            <input
-              id="place-max"
-              type="text"
-              inputmode="numeric"
-              placeholder="Bằng Min"
-              class="w-full rounded-2xl border border-sky-200/80 bg-white px-3 py-2.5 text-sm sm:text-[15px] font-bold text-slate-800 placeholder:text-slate-400 placeholder:font-normal focus:outline-none focus:border-cute-sky focus:ring-2 focus:ring-cute-sky/25 transition tabular-nums"
-            />
-          </div>
-        </div>
-
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <label class="block text-xs sm:text-sm font-bold text-slate-600">Danh mục</label>
-            <span class="text-xs text-slate-400">Chọn mục hoặc bấm + Thêm</span>
-          </div>
-          <div id="category-pills" class="flex flex-wrap gap-1.5"></div>
-          <input type="hidden" id="selected-category" value="Ăn sáng" />
-        </div>
-
-        <div class="pt-0.5 flex items-center gap-2">
-          <button
-            id="submit-btn"
-            type="submit"
-            class="flex-1 bg-gradient-to-r from-cute-sky to-blue-400 hover:from-cute-skyDeep hover:to-blue-500 text-white font-bold text-sm sm:text-[15px] py-3 px-4 rounded-2xl shadow-xs active:scale-[0.99] transition flex items-center justify-center gap-1.5"
-          >
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-              <path d="M12 5v14M5 12h14"/>
-            </svg>
-            <span id="submit-btn-text">Thêm vào chi phí dự kiến</span>
-          </button>
-
-          <button
-            id="cancel-edit-btn"
-            type="button"
-            onclick="cancelEdit()"
-            class="hidden px-4 py-3 rounded-2xl text-sm sm:text-[15px] font-bold text-slate-600 bg-slate-200/80 hover:bg-slate-300/80 transition"
-          >
-            Hủy
-          </button>
-        </div>
-      </form>
-
-      <div id="expense-list" class="divide-y divide-pink-50 max-h-[420px] overflow-y-auto pr-0.5"></div>
-
-      <div class="mt-4 rounded-[22px] bg-gradient-to-r from-cute-skySoft/80 to-cute-pinkSoft/80 border border-pink-100 p-3.5 sm:p-4">
-        <p class="text-sm sm:text-[15px] font-extrabold text-slate-700 mb-2.5">
-          Tổng chi phí dự kiến cá nhân (Min – Max)
-        </p>
-        <div class="grid grid-cols-2 gap-2.5">
-          <div class="rounded-2xl bg-white/95 border border-sky-100 px-3 py-2.5">
-            <span class="block text-xs font-bold uppercase tracking-wider text-cute-skyDeep">Tổng Min</span>
-            <span id="total-min-expense" class="text-base sm:text-xl font-extrabold text-cute-skyDeep tabular-nums">0đ</span>
-          </div>
-          <div class="rounded-2xl bg-white/95 border border-pink-100 px-3 py-2.5">
-            <span class="block text-xs font-bold uppercase tracking-wider text-cute-pinkDeep">Tổng Max</span>
-            <span id="total-max-expense" class="text-base sm:text-xl font-extrabold text-cute-pinkDeep tabular-nums">0đ</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. QUỸ CHUNG CHUYẾN ĐI -->
+    <!-- 2. QUỸ CHUNG CHUYẾN ĐI -->
     <section aria-label="Quỹ chung chuyến đi" class="bg-white rounded-[26px] p-4 sm:p-5 shadow-xs border border-pink-100 space-y-4">
       <div class="flex items-center justify-between gap-2">
         <div>
@@ -460,13 +321,13 @@
             <input type="hidden" id="withdraw-split-mode" value="equal" />
           </div>
 
-          <!-- Khung nhập riêng cho từng thành viên (chỉ hiện khi chọn 'custom') -->
+          <!-- Khung nhập riêng cho từng thành viên (mỗi hàng 1 tên) -->
           <div id="custom-split-container" class="hidden rounded-2xl bg-white border border-pink-200/90 p-3 space-y-2">
             <div class="flex items-center justify-between text-xs">
               <span class="font-bold text-slate-700">Nhập số tiền mỗi người (ai không dùng để 0):</span>
-              <span id="custom-split-sum-badge" class="font-extrabold text-cute-skyDeep tabular-nums">Đã nhập: 0đ</span>
+              <span id="custom-split-sum-badge" class="font-extrabold text-cute-skyDeep tabular-nums whitespace-nowrap">Đã nhập: 0đ</span>
             </div>
-            <div id="custom-split-inputs" class="grid grid-cols-2 gap-2"></div>
+            <div id="custom-split-inputs" class="grid grid-cols-1 gap-2"></div>
             <p id="custom-split-warning" class="hidden text-xs font-semibold text-rose-500"></p>
           </div>
 
@@ -492,7 +353,7 @@
               Tổng hợp cả khoản chia đều (<strong id="share-member-count" class="text-slate-700">8</strong> người) & khoản nhập riêng
             </p>
           </div>
-          <span id="share-per-person-badge" class="text-xs sm:text-sm font-extrabold px-3 py-1 rounded-full bg-white text-cute-lavenderDeep border border-purple-200/80 tabular-nums">
+          <span id="share-per-person-badge" class="text-xs sm:text-sm font-extrabold px-3 py-1 rounded-full bg-white text-cute-lavenderDeep border border-purple-200/80 tabular-nums whitespace-nowrap">
             Phần đều: 0đ / người
           </span>
         </div>
@@ -513,6 +374,145 @@
         </form>
 
         <div id="member-settlement-list" class="divide-y divide-purple-100/80 bg-white/95 rounded-2xl px-3 border border-purple-100/90"></div>
+      </div>
+    </section>
+
+    <!-- 3. TỔNG QUAN NGÂN SÁCH CÁ NHÂN -->
+    <section aria-label="Tổng quan ngân sách" class="bg-white rounded-[26px] p-3.5 sm:p-4 shadow-xs border border-sky-100 space-y-2.5">
+      <div class="grid grid-cols-2 gap-2.5">
+        <div class="rounded-[20px] border border-pink-200/80 bg-cute-pinkSoft px-3.5 py-3 flex flex-col justify-between gap-1 relative overflow-hidden">
+          <div class="absolute -right-3 -bottom-3 w-11 h-11 rounded-full bg-cute-pink/15 pointer-events-none"></div>
+          <span class="text-xs sm:text-sm font-bold text-cute-pinkDeep">Chi tiêu (Min – Max)</span>
+          <span id="summary-expense" class="text-sm sm:text-[15px] font-extrabold text-cute-pinkDeep tabular-nums">-0đ ~ -0đ</span>
+        </div>
+
+        <div id="budget-card" onclick="enableBudgetEdit()" class="rounded-[20px] border border-sky-200/80 bg-cute-skySoft hover:bg-cute-skyMid/70 px-3.5 py-3 flex flex-col justify-between gap-1 cursor-pointer transition group relative overflow-hidden" title="Nhấn để nhập ngân sách dự kiến">
+          <div class="absolute -right-3 -bottom-3 w-11 h-11 rounded-full bg-cute-sky/15 pointer-events-none"></div>
+          <div class="flex items-center gap-1">
+            <span class="text-xs sm:text-sm font-bold text-cute-skyDeep">Ngân sách cá nhân</span>
+            <svg class="w-3.5 h-3.5 text-cute-skyDeep group-hover:scale-110 transition" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+            </svg>
+          </div>
+          <span id="summary-budget-display" class="text-base sm:text-lg font-extrabold text-cute-skyDeep truncate tabular-nums">+3,000,000đ</span>
+          <input
+            id="summary-budget-input"
+            type="text"
+            inputmode="numeric"
+            placeholder="Nhập ngân sách..."
+            class="hidden w-full text-base sm:text-lg font-extrabold text-cute-skyDeep bg-white rounded-xl px-2 py-0.5 outline-none ring-2 ring-cute-sky tabular-nums"
+          />
+        </div>
+      </div>
+
+      <div class="rounded-[20px] border border-purple-100 bg-gradient-to-r from-cute-skySoft/60 via-white to-cute-pinkSoft/60 px-4 py-3 flex items-center justify-between gap-2">
+        <div>
+          <span class="text-sm sm:text-[15px] font-bold text-slate-700">Còn lại cá nhân</span>
+          <span class="text-xs text-slate-400 font-medium ml-1.5 hidden sm:inline">(Max dư → Min dư)</span>
+        </div>
+        <span id="summary-remaining" class="text-sm sm:text-[17px] font-extrabold text-cute-skyDeep tabular-nums text-right">+0đ ~ +0đ</span>
+      </div>
+    </section>
+
+    <!-- 4. CHI PHÍ DỰ KIẾN CÁ NHÂN -->
+    <section aria-label="Chi phí dự kiến" class="bg-white rounded-[26px] p-4 sm:p-5 shadow-xs border border-pink-100">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-cute-skySoft text-cute-skyDeep text-xs font-bold uppercase tracking-wider mb-1">
+            ☁️ Lên kế hoạch
+          </span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800 tracking-tight">Chi phí dự kiến</h2>
+        </div>
+        <span id="item-count-badge" class="text-xs sm:text-sm font-bold px-3.5 py-1.5 rounded-full bg-cute-pinkSoft text-cute-pinkDeep">0 mục</span>
+      </div>
+
+      <form id="expense-form" class="bg-cute-skySoft/35 rounded-[22px] p-3.5 sm:p-4 border border-sky-100 mb-4 space-y-3.5">
+        <input type="hidden" id="editing-id" value="" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+          <div class="sm:col-span-6">
+            <label for="place-name" class="block text-xs sm:text-sm font-bold text-slate-600 mb-1">Tên quán / Địa điểm</label>
+            <input
+              id="place-name"
+              type="text"
+              required
+              placeholder="VD: Thuê xe máy 2 ngày..."
+              class="w-full rounded-2xl border border-sky-200/80 bg-white px-3.5 py-2.5 text-sm sm:text-[15px] font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-cute-sky focus:ring-2 focus:ring-cute-sky/25 transition"
+            />
+          </div>
+
+          <div class="sm:col-span-3">
+            <label for="place-min" class="block text-xs sm:text-sm font-bold text-slate-600 mb-1">Giá Min (VNĐ)</label>
+            <input
+              id="place-min"
+              type="text"
+              inputmode="numeric"
+              required
+              placeholder="150,000"
+              class="w-full rounded-2xl border border-sky-200/80 bg-white px-3 py-2.5 text-sm sm:text-[15px] font-bold text-slate-800 placeholder:text-slate-400 placeholder:font-normal focus:outline-none focus:border-cute-sky focus:ring-2 focus:ring-cute-sky/25 transition tabular-nums"
+            />
+          </div>
+
+          <div class="sm:col-span-3">
+            <label for="place-max" class="block text-xs sm:text-sm font-bold text-slate-600 mb-1">Giá Max (VNĐ)</label>
+            <input
+              id="place-max"
+              type="text"
+              inputmode="numeric"
+              placeholder="Bằng Min"
+              class="w-full rounded-2xl border border-sky-200/80 bg-white px-3 py-2.5 text-sm sm:text-[15px] font-bold text-slate-800 placeholder:text-slate-400 placeholder:font-normal focus:outline-none focus:border-cute-sky focus:ring-2 focus:ring-cute-sky/25 transition tabular-nums"
+            />
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="block text-xs sm:text-sm font-bold text-slate-600">Danh mục</label>
+            <span class="text-xs text-slate-400">Chọn mục hoặc bấm + Thêm</span>
+          </div>
+          <div id="category-pills" class="flex flex-wrap gap-1.5"></div>
+          <input type="hidden" id="selected-category" value="Ăn sáng" />
+        </div>
+
+        <div class="pt-0.5 flex items-center gap-2">
+          <button
+            id="submit-btn"
+            type="submit"
+            class="flex-1 bg-gradient-to-r from-cute-sky to-blue-400 hover:from-cute-skyDeep hover:to-blue-500 text-white font-bold text-sm sm:text-[15px] py-3 px-4 rounded-2xl shadow-xs active:scale-[0.99] transition flex items-center justify-center gap-1.5"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+            <span id="submit-btn-text">Thêm vào chi phí dự kiến</span>
+          </button>
+
+          <button
+            id="cancel-edit-btn"
+            type="button"
+            onclick="cancelEdit()"
+            class="hidden px-4 py-3 rounded-2xl text-sm sm:text-[15px] font-bold text-slate-600 bg-slate-200/80 hover:bg-slate-300/80 transition"
+          >
+            Hủy
+          </button>
+        </div>
+      </form>
+
+      <div id="expense-list" class="divide-y divide-pink-50 max-h-[420px] overflow-y-auto pr-0.5"></div>
+
+      <div class="mt-4 rounded-[22px] bg-gradient-to-r from-cute-skySoft/80 to-cute-pinkSoft/80 border border-pink-100 p-3.5 sm:p-4">
+        <p class="text-sm sm:text-[15px] font-extrabold text-slate-700 mb-2.5">
+          Tổng chi phí dự kiến cá nhân (Min – Max)
+        </p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="rounded-2xl bg-white/95 border border-sky-100 px-3 py-2.5">
+            <span class="block text-xs font-bold uppercase tracking-wider text-cute-skyDeep">Tổng Min</span>
+            <span id="total-min-expense" class="text-base sm:text-xl font-extrabold text-cute-skyDeep tabular-nums">0đ</span>
+          </div>
+          <div class="rounded-2xl bg-white/95 border border-pink-100 px-3 py-2.5">
+            <span class="block text-xs font-bold uppercase tracking-wider text-cute-pinkDeep">Tổng Max</span>
+            <span id="total-max-expense" class="text-base sm:text-xl font-extrabold text-cute-pinkDeep tabular-nums">0đ</span>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -547,7 +547,7 @@
 
     const SAMPLE_DATA = {
       budget: 3000000,
-   expenses: [
+      expenses: [
         { id: '1',  name: 'Khách sạn',                  minAmount: 500000, maxAmount: 520000, category: 'Khách sạn' },
         { id: '2',  name: 'Thuê xe máy 2 ngày',         minAmount: 300000, maxAmount: 300000, category: 'Di chuyển' },
         { id: '3',  name: 'Ăn sáng day 1',              minAmount: 30000,  maxAmount: 50000,  category: 'Ăn sáng' },
@@ -977,15 +977,15 @@
 
     function renderCustomSplitInputs() {
       const container = document.getElementById('custom-split-inputs');
-      // Lưu lại giá trị đang nhập để không bị mất khi thêm/bớt thành viên
+      container.className = 'grid grid-cols-1 gap-2';
       const prevValues = {};
       container.querySelectorAll('input[data-member]').forEach(inp => {
         prevValues[inp.dataset.member] = inp.value;
       });
 
       container.innerHTML = state.rosterMembers.map(name => `
-        <div class="flex items-center gap-1.5 bg-cute-bg rounded-xl px-2.5 py-1.5 border border-pink-100">
-          <span class="text-xs font-bold text-slate-700 truncate flex-1">${escapeHTML(name)}</span>
+        <div class="flex items-center justify-between gap-3 bg-cute-bg rounded-xl px-3.5 py-2 border border-pink-100">
+          <span class="text-sm font-bold text-slate-700">${escapeHTML(name)}</span>
           <input
             type="text"
             inputmode="numeric"
@@ -993,7 +993,7 @@
             value="${prevValues[name] || ''}"
             placeholder="0"
             oninput="this.value = formatNumberInput(this.value); updateCustomSplitSummary();"
-            class="w-20 rounded-lg border border-pink-200/80 bg-white px-2 py-1 text-xs font-bold text-right text-slate-800 focus:outline-none focus:border-cute-pink tabular-nums"
+            class="w-32 sm:w-36 rounded-lg border border-pink-200/80 bg-white px-3 py-1.5 text-sm font-bold text-right text-slate-800 focus:outline-none focus:border-cute-pink tabular-nums shrink-0"
           />
         </div>
       `).join('');
@@ -1016,14 +1016,14 @@
         warn.classList.remove('hidden');
         if (diff > 0) {
           warn.textContent = `Còn thiếu ${formatVND(diff)} so với số tiền rút quỹ.`;
-          badge.className = 'font-extrabold text-amber-600 tabular-nums';
+          badge.className = 'font-extrabold text-amber-600 tabular-nums whitespace-nowrap';
         } else {
           warn.textContent = `Vượt quá ${formatVND(Math.abs(diff))} so với số tiền rút quỹ.`;
-          badge.className = 'font-extrabold text-rose-500 tabular-nums';
+          badge.className = 'font-extrabold text-rose-500 tabular-nums whitespace-nowrap';
         }
       } else {
         warn.classList.add('hidden');
-        badge.className = 'font-extrabold text-cute-skyDeep tabular-nums';
+        badge.className = 'font-extrabold text-cute-skyDeep tabular-nums whitespace-nowrap';
       }
     }
 
@@ -1110,7 +1110,7 @@
           }
         });
         if (sumCustom <= 0) return showToast('Vui lòng nhập tiền ít nhất 1 người', 'error');
-        if (amount <= 0) amount = sumCustom; // Tự lấy tổng nếu chưa điền số tiền rút
+        if (amount <= 0) amount = sumCustom;
         if (sumCustom !== amount) {
           return showToast(`Tổng tiền riêng (${formatVND(sumCustom)}) chưa khớp tiền rút (${formatVND(amount)})`, 'error');
         }
@@ -1158,7 +1158,6 @@
 
       const memberCount = Math.max(1, state.rosterMembers.length);
 
-      // Tách khoản chia đều & khoản nhập riêng từng người
       let totalEqualOut = 0;
       const customOwedByMember = {};
       state.rosterMembers.forEach(name => { customOwedByMember[name.toLowerCase()] = 0; });
@@ -1195,7 +1194,6 @@
         balanceEl.className = 'text-sm sm:text-base font-extrabold text-cute-lavenderDeep tabular-nums mt-0.5 block';
       }
 
-      // Render thành viên góp quỹ
       const membersListEl = document.getElementById('fund-members-list');
       membersListEl.innerHTML = state.fundMembers.length === 0
         ? `<p class="text-sm text-slate-400 py-3 text-center">Chưa có ai góp quỹ chung.</p>`
@@ -1206,22 +1204,21 @@
               <span class="text-sm sm:text-[15px] font-bold text-slate-800 truncate">${escapeHTML(m.name)}</span>
             </div>
             <div class="flex items-center gap-2 shrink-0">
-              <span class="text-sm sm:text-[15px] font-extrabold text-cute-skyDeep tabular-nums">+${formatVND(m.amount)}</span>
+              <span class="text-sm sm:text-[15px] font-extrabold text-cute-skyDeep tabular-nums whitespace-nowrap">+${formatVND(m.amount)}</span>
               <button type="button" onclick="deleteFundMember('${m.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-cute-pinkDeep hover:bg-cute-pinkSoft transition">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg>
               </button>
             </div>
           </div>`).join('');
 
-      // Render danh sách rút quỹ
       const withdrawalsListEl = document.getElementById('fund-withdrawals-list');
       withdrawalsListEl.innerHTML = state.fundWithdrawals.length === 0
         ? `<p class="text-sm text-slate-400 py-3 text-center">Chưa có khoản rút tiêu chung nào.</p>`
         : state.fundWithdrawals.map(w => {
           const isCustom = w.splitType === 'custom' && w.customShares && Object.keys(w.customShares).length > 0;
           const badge = isCustom
-            ? `<span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-700 ml-1">Chia riêng</span>`
-            : `<span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold bg-cute-skySoft text-cute-skyDeep ml-1">Chia đều</span>`;
+            ? `<span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-700 ml-1 whitespace-nowrap">Chia riêng</span>`
+            : `<span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold bg-cute-skySoft text-cute-skyDeep ml-1 whitespace-nowrap">Chia đều</span>`;
           const customDetail = isCustom
             ? `<p class="text-[11px] text-slate-500 mt-0.5 leading-snug">${Object.entries(w.customShares).map(([n, s]) => `${escapeHTML(n)}: <b>${formatVND(s)}</b>`).join(' · ')}</p>`
             : '';
@@ -1229,15 +1226,15 @@
           return `
             <div class="py-2.5 flex items-start justify-between gap-2">
               <div class="min-w-0">
-                <div class="flex items-center flex-wrap">
-                  <span class="text-sm sm:text-[15px] font-bold text-slate-800 truncate">${escapeHTML(w.reason)}</span>
+                <div class="flex items-center flex-wrap gap-1">
+                  <span class="text-sm sm:text-[15px] font-bold text-slate-800 break-words">${escapeHTML(w.reason)}</span>
                   ${badge}
                 </div>
                 ${w.by ? `<span class="block text-xs font-medium text-slate-400">Người rút: ${escapeHTML(w.by)}</span>` : ''}
                 ${customDetail}
               </div>
               <div class="flex items-center gap-2 shrink-0">
-                <span class="text-sm sm:text-[15px] font-extrabold text-cute-pinkDeep tabular-nums">-${formatVND(w.amount)}</span>
+                <span class="text-sm sm:text-[15px] font-extrabold text-cute-pinkDeep tabular-nums whitespace-nowrap">-${formatVND(w.amount)}</span>
                 <button type="button" onclick="deleteFundWithdrawal('${w.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-cute-pinkDeep hover:bg-cute-pinkSoft transition">
                   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg>
                 </button>
@@ -1245,7 +1242,6 @@
             </div>`;
         }).join('');
 
-      // Render bảng đối chiếu số tiền mỗi người cần trả thêm
       const settlementEl = document.getElementById('member-settlement-list');
       settlementEl.innerHTML = state.rosterMembers.length === 0
         ? `<p class="text-sm text-slate-400 py-3 text-center">Chưa có thành viên nào.</p>`
@@ -1257,9 +1253,9 @@
           const diff = totalOwed - contributed;
 
           let statusBadge = '';
-          if (Math.round(diff) > 0) statusBadge = `<span class="text-sm sm:text-[15px] font-extrabold text-cute-pinkDeep tabular-nums">Cần trả thêm ${formatVND(diff)}</span>`;
-          else if (Math.round(diff) < 0) statusBadge = `<span class="text-sm sm:text-[15px] font-extrabold text-cute-skyDeep tabular-nums">Dư +${formatVND(Math.abs(diff))}</span>`;
-          else statusBadge = `<span class="text-sm sm:text-[15px] font-bold text-emerald-600 tabular-nums">Đã đủ 0đ</span>`;
+          if (Math.round(diff) > 0) statusBadge = `<span class="text-sm sm:text-[15px] font-extrabold text-cute-pinkDeep tabular-nums whitespace-nowrap">Cần trả thêm ${formatVND(diff)}</span>`;
+          else if (Math.round(diff) < 0) statusBadge = `<span class="text-sm sm:text-[15px] font-extrabold text-cute-skyDeep tabular-nums whitespace-nowrap">Dư +${formatVND(Math.abs(diff))}</span>`;
+          else statusBadge = `<span class="text-sm sm:text-[15px] font-bold text-emerald-600 tabular-nums whitespace-nowrap">Đã đủ 0đ</span>`;
 
           const detailText = customOwed > 0
             ? `Đều: ${formatVND(equalSharePerPerson)} + Riêng: ${formatVND(customOwed)} = ${formatVND(totalOwed)}`
@@ -1322,21 +1318,34 @@
       listEl.innerHTML = state.expenses.map(item => {
         const cat = getCategoryInfo(item.category);
         return `
-          <div class="py-3 flex items-center justify-between gap-2.5">
-            <div class="flex items-center gap-3 min-w-0">
-              <div style="background-color: ${cat.color}18; color: ${cat.color}; border-color: ${cat.color}35;" class="w-10 h-10 rounded-2xl border flex items-center justify-center text-lg shrink-0">${cat.emoji}</div>
-              <div class="min-w-0">
-                <p class="text-sm sm:text-[15px] font-bold text-slate-800 truncate">${escapeHTML(item.name)}</p>
-                <span style="background-color: ${cat.color}15; color: ${cat.color};" class="inline-block mt-0.5 text-xs font-bold px-2.5 py-0.5 rounded-full">${escapeHTML(item.category)}</span>
+          <div class="py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div class="flex items-center justify-between gap-2.5 min-w-0">
+              <div class="flex items-center gap-3 min-w-0">
+                <div style="background-color: ${cat.color}18; color: ${cat.color}; border-color: ${cat.color}35;" class="w-10 h-10 rounded-2xl border flex items-center justify-center text-lg shrink-0">${cat.emoji}</div>
+                <div class="min-w-0">
+                  <p class="text-sm sm:text-[15px] font-bold text-slate-800 break-words leading-snug">${escapeHTML(item.name)}</p>
+                  <span style="background-color: ${cat.color}15; color: ${cat.color};" class="hidden sm:inline-block mt-0.5 text-xs font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap">${escapeHTML(item.category)}</span>
+                </div>
               </div>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <span class="text-sm sm:text-[15px] font-extrabold text-slate-800 tabular-nums text-right">${formatItemRange(item)}</span>
-              <div class="flex items-center gap-0.5">
-                <button type="button" onclick="startEdit('${item.id}')" class="p-1.5 rounded-xl text-slate-400 hover:text-cute-skyDeep hover:bg-cute-skySoft transition">
+
+              <div class="flex items-center gap-0.5 shrink-0 sm:hidden">
+                <button type="button" onclick="startEdit('${item.id}')" class="p-1.5 rounded-xl text-slate-400 hover:text-cute-skyDeep hover:bg-cute-skySoft transition" title="Sửa">
                   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
                 </button>
-                <button type="button" onclick="deleteExpense('${item.id}')" class="p-1.5 rounded-xl text-slate-400 hover:text-cute-pinkDeep hover:bg-cute-pinkSoft transition">
+                <button type="button" onclick="deleteExpense('${item.id}')" class="p-1.5 rounded-xl text-slate-400 hover:text-cute-pinkDeep hover:bg-cute-pinkSoft transition" title="Xóa">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between sm:justify-end gap-2 pl-[52px] sm:pl-0 shrink-0">
+              <span style="background-color: ${cat.color}15; color: ${cat.color};" class="sm:hidden text-xs font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap">${escapeHTML(item.category)}</span>
+              <span class="text-sm sm:text-[15px] font-extrabold text-slate-800 tabular-nums whitespace-nowrap">${formatItemRange(item)}</span>
+              <div class="hidden sm:flex items-center gap-0.5">
+                <button type="button" onclick="startEdit('${item.id}')" class="p-1.5 rounded-xl text-slate-400 hover:text-cute-skyDeep hover:bg-cute-skySoft transition" title="Sửa">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                </button>
+                <button type="button" onclick="deleteExpense('${item.id}')" class="p-1.5 rounded-xl text-slate-400 hover:text-cute-pinkDeep hover:bg-cute-pinkSoft transition" title="Xóa">
                   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
                 </button>
               </div>
